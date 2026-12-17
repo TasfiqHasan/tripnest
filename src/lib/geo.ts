@@ -1,19 +1,39 @@
+import { District } from '@/types';
+
 const DHAKA_LAT = 23.8103;
 const DHAKA_LNG = 90.4125;
 
-export function getDistanceFromDhakaKm(lat: number, lng: number): number {
+export function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const R = 6371; // Earth radius in km
-  const dLat = toRad(lat - DHAKA_LAT);
-  const dLng = toRad(lng - DHAKA_LNG);
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(DHAKA_LAT)) *
-      Math.cos(toRad(lat)) *
+    Math.cos(toRad(lat1)) *
+      Math.cos(toRad(lat2)) *
       Math.sin(dLng / 2) *
       Math.sin(dLng / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return Math.round(R * c);
+}
+
+export function getDistanceFromDhakaKm(lat: number, lng: number): number {
+  return getDistanceKm(DHAKA_LAT, DHAKA_LNG, lat, lng);
+}
+
+export function findNearestDistrict(lat: number, lng: number, districts: District[]): District | null {
+  if (!districts || districts.length === 0) return null;
+  let nearest = districts[0];
+  let bestDist = getDistanceKm(lat, lng, nearest.lat, nearest.lng);
+  for (let i = 1; i < districts.length; i++) {
+    const d = getDistanceKm(lat, lng, districts[i].lat, districts[i].lng);
+    if (d < bestDist) {
+      bestDist = d;
+      nearest = districts[i];
+    }
+  }
+  return nearest;
 }
 
 export function estimateRoadHours(km: number): string {
@@ -22,8 +42,16 @@ export function estimateRoadHours(km: number): string {
   return `~${hrs.toFixed(1)} hrs`;
 }
 
+export function getWeatherSummary(code: number, isBn = false): string {
+  if (code === 0) return isBn ? 'পরিষ্কার আকাশ' : 'Clear Sky';
+  if (code <= 3) return isBn ? 'আংশিক মেঘলা' : 'Partly Cloudy';
+  if (code === 45 || code === 48) return isBn ? 'কুয়াশাচ্ছন্ন' : 'Foggy / Misty';
+  if (code >= 51 && code <= 67) return isBn ? 'হালকা বৃষ্টি' : 'Light Rain';
+  if (code >= 80) return isBn ? 'বৃষ্টি ও ঝড়ো হাওয়া' : 'Rain Showers';
+  return isBn ? 'স্বাভাবিক আবহাওয়া' : 'Mild Weather';
+}
+
 export function getCurrentSeasonSpotlight(monthIndex: number) {
-  // monthIndex: 0 = Jan ... 11 = Dec
   if (monthIndex >= 10 || monthIndex <= 1) {
     return {
       key: 'winter',

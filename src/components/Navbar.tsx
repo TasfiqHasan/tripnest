@@ -5,25 +5,35 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
-import { 
-  Compass, 
-  MapPin, 
-  Sparkles, 
-  Calculator, 
-  Heart, 
-  ShieldAlert, 
-  User as UserIcon, 
-  LogOut, 
-  Menu, 
+import { useLocation } from '@/context/LocationContext';
+import { BANGLADESH_DISTRICTS } from '@/data/bangladeshDistricts';
+import { getWeatherSummary } from '@/lib/geo';
+import {
+  Compass,
+  MapPin,
+  Sparkles,
+  Calculator,
+  Heart,
+  ShieldAlert,
+  User as UserIcon,
+  LogOut,
+  Menu,
   X,
-  Globe
+  Globe,
+  Crosshair,
+  Thermometer,
+  Droplets,
+  Wind
 } from 'lucide-react';
 
 export default function Navbar() {
   const pathname = usePathname();
   const { language, toggleLanguage, currency, toggleCurrency, t } = useLanguage();
   const { user, logout, isAdmin } = useAuth();
+  const { userLocation, userWeather, detecting, locationError, detectMyLocation, setOriginDistrict } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [locationDropdownOpen, setLocationDropdownOpen] = useState(false);
+  const isBn = language === 'bn';
 
   const navLinks = [
     { href: '/', label: t('nav_home'), icon: Compass },
@@ -83,7 +93,91 @@ export default function Navbar() {
           </nav>
 
           {/* Right Action Buttons */}
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2 relative">
+            {/* Live Location & Weather Chip */}
+            <div className="relative">
+              <button
+                onClick={() => setLocationDropdownOpen(!locationDropdownOpen)}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-sky-500/30 bg-sky-50/80 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-950/70 text-xs font-semibold text-sky-700 dark:text-sky-300 transition-colors"
+                title="Live Location & Weather"
+              >
+                <MapPin className={`w-3.5 h-3.5 ${userLocation.source === 'gps' ? 'text-emerald-500 animate-pulse' : 'text-sky-500'}`} />
+                <span className="max-w-[95px] truncate">{isBn ? userLocation.nameBn : userLocation.name}</span>
+                {userWeather && (
+                  <span className="font-bold text-amber-600 dark:text-amber-400">
+                    • {userWeather.temperature}°C
+                  </span>
+                )}
+              </button>
+
+              {locationDropdownOpen && (
+                <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl p-4 space-y-3 z-50">
+                  <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-2">
+                    <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                      {isBn ? 'আপনার অবস্থান ও আবহাওয়া' : 'Your Location & Live Weather'}
+                    </span>
+                    <button onClick={() => setLocationDropdownOpen(false)} className="text-zinc-400 hover:text-zinc-600">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {userWeather && (
+                    <div className="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-500/20 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-sky-800 dark:text-sky-300 flex items-center gap-1">
+                          <Thermometer className="w-3.5 h-3.5" />
+                          {userWeather.temperature}°C • {getWeatherSummary(userWeather.weatherCode, isBn)}
+                        </span>
+                        <span className="text-[10px] text-zinc-400">{userWeather.updatedAt}</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-[11px] text-zinc-500 dark:text-zinc-400">
+                        <span className="flex items-center gap-1"><Droplets className="w-3 h-3 text-sky-500" /> {userWeather.humidity}%</span>
+                        <span className="flex items-center gap-1"><Wind className="w-3 h-3 text-teal-500" /> {userWeather.windSpeed} km/h</span>
+                      </div>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={detectMyLocation}
+                    disabled={detecting}
+                    className="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <Crosshair className={`w-3.5 h-3.5 ${detecting ? 'animate-spin' : ''}`} />
+                    <span>{detecting ? (isBn ? 'অবস্থান খুঁজছে...' : 'Detecting GPS...') : (isBn ? 'আমার লাইভ লোকেশন ব্যবহার করুন' : 'Use My Live GPS Location')}</span>
+                  </button>
+
+                  {locationError && (
+                    <p className="text-[10px] text-rose-500">{locationError}</p>
+                  )}
+
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-semibold text-zinc-400 uppercase">
+                      {isBn ? 'অথবা জেলা নির্বাচন করুন:' : 'Or select starting district:'}
+                    </label>
+                    <select
+                      value=""
+                      onChange={(e) => {
+                        const found = BANGLADESH_DISTRICTS.find(d => d.district_id === Number(e.target.value));
+                        if (found) {
+                          setOriginDistrict(found);
+                          setLocationDropdownOpen(false);
+                        }
+                      }}
+                      className="w-full px-2.5 py-1.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg text-xs text-zinc-900 dark:text-zinc-100"
+                    >
+                      <option value="">{isBn ? 'জেলা পরিবর্তন করুন...' : 'Switch district...'}</option>
+                      {BANGLADESH_DISTRICTS.map(d => (
+                        <option key={d.district_id} value={d.district_id}>
+                          {isBn ? d.district_name_bn : d.district_name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* Currency Switcher */}
             <button
               onClick={toggleCurrency}

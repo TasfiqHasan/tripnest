@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { District, Destination } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
-import { getDistanceFromDhakaKm, estimateRoadHours } from '@/lib/geo';
+import { useLocation } from '@/context/LocationContext';
+import { getDistanceKm, estimateRoadHours } from '@/lib/geo';
 import WeatherWidget from '@/components/WeatherWidget';
 import { MapPin, Search, ArrowRight, ExternalLink, Navigation, Sparkles, X } from 'lucide-react';
 
@@ -17,6 +18,7 @@ function DistrictsContent() {
   const initialDivisionParam = searchParams.get('division');
 
   const { language, formatPrice } = useLanguage();
+  const { userLocation } = useLocation();
   const isBn = language === 'bn';
 
   const [districts, setDistricts] = useState<District[]>([]);
@@ -135,7 +137,7 @@ function DistrictsContent() {
       {/* Grid of Districts */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         {filteredDistricts.map((district) => {
-          const distKm = getDistanceFromDhakaKm(district.lat, district.lng);
+          const distKm = getDistanceKm(userLocation.lat, userLocation.lng, district.lat, district.lng);
           const spotCount = destinations.filter(d => d.district_id === district.district_id).length;
           return (
             <div
@@ -209,7 +211,7 @@ function DistrictsContent() {
                 <div className="flex items-center gap-3 text-xs text-zinc-500 mt-1">
                   <span className="flex items-center gap-1">
                     <Navigation className="w-3.5 h-3.5 text-emerald-500" />
-                    {getDistanceFromDhakaKm(activeDistrict.lat, activeDistrict.lng)} km from Dhaka ({estimateRoadHours(getDistanceFromDhakaKm(activeDistrict.lat, activeDistrict.lng))})
+                    {getDistanceKm(userLocation.lat, userLocation.lng, activeDistrict.lat, activeDistrict.lng)} km from {userLocation.name} ({estimateRoadHours(getDistanceKm(userLocation.lat, userLocation.lng, activeDistrict.lat, activeDistrict.lng))})
                   </span>
                 </div>
               </div>

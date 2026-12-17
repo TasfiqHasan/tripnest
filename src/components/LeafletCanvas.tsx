@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { Destination } from '@/types';
+import { useLocation } from '@/context/LocationContext';
 
 interface LeafletCanvasProps {
   destinations: Destination[];
@@ -29,6 +30,7 @@ export default function LeafletCanvas({
   showRoute = false,
   heightClass = 'h-[420px] sm:h-[480px]'
 }: LeafletCanvasProps) {
+  const { userLocation } = useLocation();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
@@ -108,12 +110,25 @@ export default function LeafletCanvas({
       bounds.push([dest.lat, dest.lng]);
     });
 
+    // Render User's Live/Selected Origin Pin
+    const userPinIcon = L.divIcon({
+      html: `<div style="width:18px;height:18px;border-radius:9999px;background:#2563eb;border:3px solid #ffffff;box-shadow:0 0 0 6px rgba(37,99,235,0.28);"></div>`,
+      className: 'tripnest-user-pin',
+      iconSize: [18, 18],
+      iconAnchor: [9, 9]
+    });
+    const userMarker = L.marker([userLocation.lat, userLocation.lng], { icon: userPinIcon }).addTo(group);
+    userMarker.bindTooltip(
+      `<div style="font-weight:700;font-size:11px;color:#2563eb;">📍 ${userLocation.name} (${userLocation.source === 'gps' ? 'Live GPS' : 'Origin'})</div>`,
+      { direction: 'top', offset: [0, -8] }
+    );
+
     if (destinations.length === 1) {
       map.setView([destinations[0].lat, destinations[0].lng], 11, { animate: true });
     } else if (bounds.length > 1) {
       map.fitBounds(bounds as L.LatLngBoundsExpression, { padding: [36, 36], maxZoom: 10 });
     }
-  }, [destinations, selectedId, showRoute, onSelect]);
+  }, [destinations, selectedId, showRoute, onSelect, userLocation]);
 
   return (
     <div

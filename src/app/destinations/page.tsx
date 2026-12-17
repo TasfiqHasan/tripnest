@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Destination, District } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
-import { getDistanceFromDhakaKm, estimateRoadHours } from '@/lib/geo';
+import { useLocation } from '@/context/LocationContext';
+import { getDistanceKm, estimateRoadHours, getWeatherSummary } from '@/lib/geo';
 import InteractiveMap from '@/components/InteractiveMap';
 import {
   Search,
@@ -17,7 +18,8 @@ import {
   LayoutGrid,
   GitCompare,
   X,
-  ArrowRight
+  ArrowRight,
+  Thermometer
 } from 'lucide-react';
 
 type SortOption = 'rating' | 'budget_asc' | 'distance_asc' | 'reviews';
@@ -28,9 +30,11 @@ function DestinationsContent() {
   const queryParam = searchParams.get('search');
 
   const { language, formatPrice, t } = useLanguage();
+  const { userLocation } = useLocation();
   const isBn = language === 'bn';
 
   const [destinations, setDestinations] = useState<Destination[]>([]);
+  const [destWeather, setDestWeather] = useState<Record<number, { temp: number; code: number }>>({});
   const [districts, setDistricts] = useState<District[]>([]);
   const [favorites, setFavorites] = useState<number[]>([]);
   const [search, setSearch] = useState(queryParam || '');
@@ -55,7 +59,29 @@ function DestinationsContent() {
         const distData = await distRes.json();
         const favData = await favRes.json();
 
-        if (destData.destinations) setDestinations(destData.destinations);
+        if (destData.destinations) {
+          setDestinations(destData.destinations);
+          // Batch live temperatures via Open-Meteo
+          try {
+            const list: Destination[] = destData.destinations;
+            const lats = list.map(d => d.lat).join(',');
+            const lngs = list.map(d => d.lng).join(',');
+            const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&current=temperature_2m,weather_code`);
+            const wData = await wRes.json();
+            const map: Record<number, { temp: number; code: number }> = {};
+            if (Array.isArray(wData)) {
+              wData.forEach((entry: any, i: number) => {
+                if (typeof entry?.current?.temperature_2m === 'number' && list[i]) {
+                  map[list[i].destination_id] = {
+                    temp: Math.round(entry.current.temperature_2m),
+                    code: entry.current.weather_code ?? 0
+                  };
+                }
+              });
+            }
+            setDestWeather(map);
+          } catch {}
+        }
         if (distData.districts) setDistricts(distData.districts);
         if (favData.favorites) {
           setFavorites(favData.favorites.map((f: any) => f.destination_id));
@@ -110,7 +136,7 @@ function DestinationsContent() {
     })
     .sort((a, b) => {
       if (sortBy === 'budget_asc') return (a.estimated_cost_per_day || 0) - (b.estimated_cost_per_day || 0);
-      if (sortBy === 'distance_asc') return getDistanceFromDhakaKm(a.lat, a.lng) - getDistanceFromDhakaKm(b.lat, b.lng);
+      if (sortBy === 'distance_asc') return getDistanceKm(userLocation.lat, userLocation.lng, a.lat, a.lng) - getDistanceKm(userLocation.lat, userLocation.lng, b.lat, b.lng);
       if (sortBy === 'reviews') return b.rating_count - a.rating_count;
       return b.avg_rating - a.avg_rating;
     });
@@ -210,7 +236,7 @@ function DestinationsContent() {
             >
               <option value="rating">{isBn ? 'সেরা রেটিং' : 'Sort: Top Rated'}</option>
               <option value="budget_asc">{isBn ? 'কম বাজেট আগে' : 'Sort: Lowest Daily Cost'}</option>
-              <option value="distance_asc">{isBn ? 'ঢাকা থেকে কাছে' : 'Sort: Closest to Dhaka'}</option>
+              <option value="distance_asc">{isBn ? `${userLocation.nameBn} থেকে কাছে` : `Sort: Closest to ${userLocation.name}`}</option>
               <option value="reviews">{isBn ? 'জনপ্রিয়তা (রিভিউ)' : 'Sort: Most Reviewed'}</option>
             </select>
           </div>
@@ -242,7 +268,8 @@ function DestinationsContent() {
           {filteredDestinations.map((dest) => {
             const isFav = favorites.includes(dest.destination_id);
             const isCompared = compareIds.includes(dest.destination_id);
-            const distKm = getDistanceFromDhakaKm(dest.lat, dest.lng);
+            const distKm = getDistanceKm(userLocation.lat, userLocation.lng, dest.lat, dest.lng);
+            const liveW = destWeather[dest.destination_id];
 
             return (
               <div
@@ -260,8 +287,16 @@ function DestinationsContent() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none"></div>
 
-                    <div className="absolute top-3 left-3 px-2.5 py-1 bg-zinc-900/80 backdrop-blur-md rounded-md text-[11px] font-semibold text-emerald-400">
-                      {dest.category}
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                      <span className="px-2.5 py-1 bg-zinc-900/80 backdrop-blur-md rounded-md text-[11px] font-semibold text-emerald-400">
+                        {dest.category}
+                      </span>
+                      {liveW && (
+                        <span className="px-2 py-1 bg-zinc-900/80 backdrop-blur-md rounded-md text-[11px] font-bold text-sky-300 flex items-center gap-1">
+                          <Thermometer className="w-3 h-3 text-amber-400" />
+                          {liveW.temp}°C
+                        </span>
+                      )}
                     </div>
 
                     <button
@@ -405,10 +440,21 @@ function DestinationsContent() {
                   ))}
                 </tr>
                 <tr>
-                  <td className="p-3 font-semibold text-zinc-500">Distance from Dhaka</td>
+                  <td className="p-3 font-semibold text-zinc-500">Distance from {userLocation.name}</td>
                   {comparedDestinations.map(d => {
-                    const km = getDistanceFromDhakaKm(d.lat, d.lng);
+                    const km = getDistanceKm(userLocation.lat, userLocation.lng, d.lat, d.lng);
                     return <td key={d.destination_id} className="p-3">{km} km ({estimateRoadHours(km)})</td>;
+                  })}
+                </tr>
+                <tr>
+                  <td className="p-3 font-semibold text-zinc-500">Live Weather</td>
+                  {comparedDestinations.map(d => {
+                    const w = destWeather[d.destination_id];
+                    return (
+                      <td key={d.destination_id} className="p-3 font-semibold text-sky-600 dark:text-sky-400">
+                        {w ? `${w.temp}°C • ${getWeatherSummary(w.code, isBn)}` : '—'}
+                      </td>
+                    );
                   })}
                 </tr>
                 <tr>

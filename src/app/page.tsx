@@ -4,8 +4,9 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
+import { useLocation } from '@/context/LocationContext';
 import { Destination, District, Review } from '@/types';
-import { getDistanceFromDhakaKm, estimateRoadHours, getCurrentSeasonSpotlight } from '@/lib/geo';
+import { getDistanceKm, estimateRoadHours, getCurrentSeasonSpotlight, getWeatherSummary } from '@/lib/geo';
 import InteractiveMap from '@/components/InteractiveMap';
 import {
   Search,
@@ -23,7 +24,10 @@ import {
   Calendar,
   MessageSquare,
   Navigation,
-  Thermometer
+  Thermometer,
+  Crosshair,
+  Droplets,
+  Wind
 } from 'lucide-react';
 
 const CATEGORIES = [
@@ -40,11 +44,13 @@ const CATEGORIES = [
 export default function HomePage() {
   const router = useRouter();
   const { language, formatPrice, t } = useLanguage();
+  const { userLocation, userWeather, detecting, detectMyLocation, setOriginDistrict } = useLocation();
   const isBn = language === 'bn';
 
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [districts, setDistricts] = useState<District[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [nearbyTemps, setNearbyTemps] = useState<Record<number, number>>({});
   const [searchQuery, setSearchQuery] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -178,6 +184,41 @@ export default function HomePage() {
     ? destinations.filter(d => seasonSpotlight.categories.includes(d.category)).slice(0, 3)
     : [];
 
+  const nearbyDestinations = [...destinations]
+    .sort(
+      (a, b) =>
+        getDistanceKm(userLocation.lat, userLocation.lng, a.lat, a.lng) -
+        getDistanceKm(userLocation.lat, userLocation.lng, b.lat, b.lng)
+    )
+    .slice(0, 3);
+
+  useEffect(() => {
+    if (nearbyDestinations.length === 0) return;
+    let active = true;
+    async function loadNearbyWeather() {
+      const lats = nearbyDestinations.map(d => d.lat).join(',');
+      const lngs = nearbyDestinations.map(d => d.lng).join(',');
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&current=temperature_2m`);
+        const data = await res.json();
+        if (!active) return;
+        const map: Record<number, number> = {};
+        if (Array.isArray(data)) {
+          data.forEach((entry: any, i: number) => {
+            if (typeof entry?.current?.temperature_2m === 'number' && nearbyDestinations[i]) {
+              map[nearbyDestinations[i].destination_id] = Math.round(entry.current.temperature_2m);
+            }
+          });
+        } else if (typeof data?.current?.temperature_2m === 'number' && nearbyDestinations[0]) {
+          map[nearbyDestinations[0].destination_id] = Math.round(data.current.temperature_2m);
+        }
+        setNearbyTemps(map);
+      } catch {}
+    }
+    loadNearbyWeather();
+    return () => { active = false; };
+  }, [userLocation.lat, userLocation.lng, destinations.length]);
+
   return (
     <div className="space-y-16 pb-16">
       {/* Hero Section */}
@@ -303,6 +344,101 @@ export default function HomePage() {
 
       {/* Main Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        {/* Live Location & Local Weather + Nearby Spots */}
+        <section className="bg-white dark:bg-zinc-900 border border-sky-500/20 rounded-3xl p-6 shadow-md space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-4">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                <Crosshair className="w-3.5 h-3.5" />
+                <span>{isBn ? 'লাইভ অবস্থান ও স্থানীয় আবহাওয়া' : 'Live Location & Weather Radar'}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="text-xl font-extrabold text-zinc-900 dark:text-zinc-100">
+                  {isBn ? userLocation.nameBn : userLocation.name}
+                </h2>
+                {userWeather && (
+                  <div className="flex flex-wrap items-center gap-3 text-xs bg-sky-50 dark:bg-sky-950/40 px-3 py-1.5 rounded-xl border border-sky-500/20">
+                    <span className="font-black text-sky-700 dark:text-sky-300 flex items-center gap-1">
+                      <Thermometer className="w-3.5 h-3.5 text-amber-500" />
+                      {userWeather.temperature}°C • {getWeatherSummary(userWeather.weatherCode, isBn)}
+                    </span>
+                    <span className="text-zinc-500 flex items-center gap-1">
+                      <Droplets className="w-3 h-3 text-sky-500" /> {userWeather.humidity}%
+                    </span>
+                    <span className="text-zinc-500 flex items-center gap-1">
+                      <Wind className="w-3 h-3 text-teal-500" /> {userWeather.windSpeed} km/h
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={detectMyLocation}
+                disabled={detecting}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold shadow-sm transition-colors"
+              >
+                <Crosshair className={`w-3.5 h-3.5 ${detecting ? 'animate-spin' : ''}`} />
+                <span>{detecting ? (isBn ? 'অবস্থান খুঁজছে...' : 'Detecting GPS...') : (isBn ? 'আমার লোকেশন ব্যবহার করুন' : 'Use My Live Location')}</span>
+              </button>
+
+              <select
+                value=""
+                onChange={(e) => {
+                  const found = districts.find(d => d.district_id === Number(e.target.value));
+                  if (found) setOriginDistrict(found);
+                }}
+                className="px-3 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs text-zinc-800 dark:text-zinc-200"
+              >
+                <option value="">{isBn ? 'অন্য জেলা থেকে শুরু করুন...' : 'Or pick starting district...'}</option>
+                {districts.map(d => (
+                  <option key={d.district_id} value={d.district_id}>
+                    {isBn ? d.district_name_bn : d.district_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {nearbyDestinations.length > 0 && (
+            <div className="space-y-3">
+              <div className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                {isBn ? `${userLocation.nameBn}-এর নিকটতম দর্শনীয় স্থান` : `Closest Destinations Near ${userLocation.name}`}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {nearbyDestinations.map((spot) => {
+                  const km = getDistanceKm(userLocation.lat, userLocation.lng, spot.lat, spot.lng);
+                  const liveTemp = nearbyTemps[spot.destination_id];
+                  return (
+                    <Link
+                      key={spot.destination_id}
+                      href={`/destinations/${spot.destination_id}`}
+                      className="group flex items-center gap-3 p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500 transition-all"
+                    >
+                      <img src={spot.image} alt={spot.destination_name} className="w-14 h-14 rounded-xl object-cover shrink-0" />
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate group-hover:text-emerald-600">
+                          {isBn && spot.destination_name_bn ? spot.destination_name_bn : spot.destination_name}
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                          <span>{km} km ({estimateRoadHours(km)})</span>
+                          {typeof liveTemp === 'number' && (
+                            <span className="font-bold text-sky-600 dark:text-sky-400">
+                              {liveTemp}°C
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+
         {/* Dynamic Interactive Row: Season Spotlight + Surprise Me Roulette */}
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Season Spotlight */}
@@ -380,7 +516,7 @@ export default function HomePage() {
                   <div className="flex items-center gap-3 text-[11px] text-zinc-500 pt-1">
                     <span className="flex items-center gap-1">
                       <Navigation className="w-3 h-3 text-emerald-500" />
-                      {getDistanceFromDhakaKm(surpriseDistrict.lat, surpriseDistrict.lng)} km from Dhaka ({estimateRoadHours(getDistanceFromDhakaKm(surpriseDistrict.lat, surpriseDistrict.lng))})
+                      {getDistanceKm(userLocation.lat, userLocation.lng, surpriseDistrict.lat, surpriseDistrict.lng)} km from {userLocation.name} ({estimateRoadHours(getDistanceKm(userLocation.lat, userLocation.lng, surpriseDistrict.lat, surpriseDistrict.lng))})
                     </span>
                   </div>
                 </div>
@@ -459,7 +595,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredDestinations.slice(0, 6).map((dest) => {
               const isFav = favorites.includes(dest.destination_id);
-              const distKm = getDistanceFromDhakaKm(dest.lat, dest.lng);
+              const distKm = getDistanceKm(userLocation.lat, userLocation.lng, dest.lat, dest.lng);
               return (
                 <div
                   key={dest.destination_id}
@@ -644,7 +780,7 @@ export default function HomePage() {
                   </h4>
                 </div>
                 <div className="mt-3 text-[11px] text-zinc-400 flex items-center justify-between">
-                  <span>{getDistanceFromDhakaKm(dist.lat, dist.lng)} km</span>
+                  <span>{getDistanceKm(userLocation.lat, userLocation.lng, dist.lat, dist.lng)} km</span>
                   <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform text-emerald-500" />
                 </div>
               </Link>

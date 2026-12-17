@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Destination, Review } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
-import { getDistanceFromDhakaKm, estimateRoadHours } from '@/lib/geo';
+import { useLocation } from '@/context/LocationContext';
+import { getDistanceKm, estimateRoadHours } from '@/lib/geo';
 import WeatherWidget from '@/components/WeatherWidget';
 import InteractiveMap from '@/components/InteractiveMap';
 import {
@@ -47,6 +48,7 @@ export default function DestinationDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const { language, formatPrice, t } = useLanguage();
+  const { userLocation } = useLocation();
   const isBn = language === 'bn';
 
   const [destination, setDestination] = useState<Destination | null>(null);
@@ -241,20 +243,20 @@ export default function DestinationDetailsPage() {
               <Navigation className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[11px] text-zinc-500">{isBn ? 'ঢাকা থেকে দূরত্ব' : 'Distance from Dhaka'}</div>
+              <div className="text-[11px] text-zinc-500">{isBn ? `${userLocation.nameBn} থেকে দূরত্ব` : `Distance from ${userLocation.name}`}</div>
               <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                {getDistanceFromDhakaKm(destination.lat, destination.lng)} km ({estimateRoadHours(getDistanceFromDhakaKm(destination.lat, destination.lng))})
+                {getDistanceKm(userLocation.lat, userLocation.lng, destination.lat, destination.lng)} km ({estimateRoadHours(getDistanceKm(userLocation.lat, userLocation.lng, destination.lat, destination.lng))})
               </div>
             </div>
           </div>
 
           <div className="p-4 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm flex items-center justify-between">
             <div>
-              <div className="text-[11px] text-zinc-500">Navigation</div>
-              <div className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Google Maps / GPS</div>
+              <div className="text-[11px] text-zinc-500">Route Navigation</div>
+              <div className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">From {userLocation.name}</div>
             </div>
             <a
-              href={`https://www.google.com/maps/search/?api=1&query=${destination.lat},${destination.lng}`}
+              href={`https://www.google.com/maps/dir/?api=1&origin=${userLocation.lat},${userLocation.lng}&destination=${destination.lat},${destination.lng}`}
               target="_blank"
               rel="noopener noreferrer"
               className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"
