@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Destination, Review } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
+import { getDistanceFromDhakaKm, estimateRoadHours } from '@/lib/geo';
 import WeatherWidget from '@/components/WeatherWidget';
 import InteractiveMap from '@/components/InteractiveMap';
 import {
@@ -23,7 +24,8 @@ import {
   Ship,
   Navigation,
   Utensils,
-  ShieldAlert
+  ShieldAlert,
+  Calculator
 } from 'lucide-react';
 
 function getModeIcon(mode: string) {
@@ -44,13 +46,18 @@ function getModeIcon(mode: string) {
 export default function DestinationDetailsPage() {
   const params = useParams();
   const router = useRouter();
-  const { language, t } = useLanguage();
+  const { language, formatPrice, t } = useLanguage();
   const isBn = language === 'bn';
 
   const [destination, setDestination] = useState<Destination | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [isFavorite, setIsFavorite] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  // Instant Trip Cost Estimator states
+  const [estDays, setEstDays] = useState(3);
+  const [estTravelers, setEstTravelers] = useState(2);
+  const [comfortMultiplier, setComfortMultiplier] = useState<number>(1);
 
   // Review form states
   const [rating, setRating] = useState(5);
@@ -224,19 +231,19 @@ export default function DestinationDetailsPage() {
             <div>
               <div className="text-[11px] text-zinc-500">{t('estimated_daily_cost')}</div>
               <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                BDT {destination.estimated_cost_per_day?.toLocaleString()} / day
+                {formatPrice(destination.estimated_cost_per_day)} / day
               </div>
             </div>
           </div>
 
           <div className="p-4 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
-              <MapPin className="w-5 h-5" />
+              <Navigation className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[11px] text-zinc-500">{t('gps_coordinates')}</div>
-              <div className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100">
-                {destination.lat.toFixed(4)}° N, {destination.lng.toFixed(4)}° E
+              <div className="text-[11px] text-zinc-500">{isBn ? 'ঢাকা থেকে দূরত্ব' : 'Distance from Dhaka'}</div>
+              <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                {getDistanceFromDhakaKm(destination.lat, destination.lng)} km ({estimateRoadHours(getDistanceFromDhakaKm(destination.lat, destination.lng))})
               </div>
             </div>
           </div>
@@ -265,6 +272,75 @@ export default function DestinationDetailsPage() {
           bestSeason={destination.best_season}
           bestSeasonBn={destination.best_season_bn}
         />
+
+        {/* Instant Interactive Trip Cost Estimator */}
+        <div className="no-print bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-zinc-900 rounded-2xl border border-emerald-500/20 p-6 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+              <Calculator className="w-5 h-5 text-emerald-600" />
+              <span>{isBn ? 'তাৎক্ষণিক ভ্রমণ খরচ ক্যালকুলেটর' : 'Instant Trip Cost Estimator'}</span>
+            </h2>
+            <div className="text-lg font-black text-emerald-600 dark:text-emerald-400">
+              {formatPrice(Math.round((destination.estimated_cost_per_day || 2500) * estDays * estTravelers * comfortMultiplier))}
+              <span className="text-xs font-medium text-zinc-500 ml-1.5">
+                ({formatPrice(Math.round((destination.estimated_cost_per_day || 2500) * estDays * comfortMultiplier))} / person)
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+            <div className="space-y-1">
+              <div className="flex justify-between text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                <span>{t('days_label')}</span>
+                <span className="text-emerald-600 font-bold">{estDays} Days</span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="7"
+                value={estDays}
+                onChange={(e) => setEstDays(Number(e.target.value))}
+                className="w-full accent-emerald-600 cursor-pointer"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex justify-between text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                <span>{t('travelers_label')}</span>
+                <span className="text-emerald-600 font-bold">{estTravelers} Persons</span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="10"
+                value={estTravelers}
+                onChange={(e) => setEstTravelers(Number(e.target.value))}
+                className="w-full accent-emerald-600 cursor-pointer"
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {[
+                { label: isBn ? 'বাজেট' : 'Backpacker', val: 0.7 },
+                { label: isBn ? 'স্ট্যান্ডার্ড' : 'Standard', val: 1 },
+                { label: isBn ? 'লাক্সারি' : 'Luxury', val: 1.6 }
+              ].map((tier) => (
+                <button
+                  type="button"
+                  key={tier.label}
+                  onClick={() => setComfortMultiplier(tier.val)}
+                  className={`flex-1 py-2 px-2 rounded-xl text-xs font-bold transition-all ${
+                    comfortMultiplier === tier.val
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700'
+                  }`}
+                >
+                  {tier.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
 
         {/* Description & Actions */}
         <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-sm space-y-4">

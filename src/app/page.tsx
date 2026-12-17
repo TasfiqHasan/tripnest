@@ -4,23 +4,26 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
-import { Destination, District } from '@/types';
+import { Destination, District, Review } from '@/types';
+import { getDistanceFromDhakaKm, estimateRoadHours, getCurrentSeasonSpotlight } from '@/lib/geo';
 import InteractiveMap from '@/components/InteractiveMap';
-import { 
-  Search, 
-  MapPin, 
-  Sparkles, 
-  Star, 
-  Heart, 
-  Compass, 
-  ArrowRight, 
-  Palmtree, 
-  Mountain, 
-  Landmark, 
-  Camera, 
-  CheckCircle2,
+import {
+  Search,
+  MapPin,
+  Sparkles,
+  Star,
+  Heart,
+  Compass,
+  ArrowRight,
+  Palmtree,
+  Mountain,
+  Landmark,
+  Camera,
+  Shuffle,
   Calendar,
-  Layers
+  MessageSquare,
+  Navigation,
+  Thermometer
 } from 'lucide-react';
 
 const CATEGORIES = [
@@ -36,39 +39,88 @@ const CATEGORIES = [
 
 export default function HomePage() {
   const router = useRouter();
-  const { language, t } = useLanguage();
+  const { language, formatPrice, t } = useLanguage();
+  const isBn = language === 'bn';
+
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [districts, setDistricts] = useState<District[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [showDropdown, setShowDropdown] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [favorites, setFavorites] = useState<number[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [seasonSpotlight, setSeasonSpotlight] = useState<ReturnType<typeof getCurrentSeasonSpotlight> | null>(null);
+
+  // Surprise Me dynamic state
+  const [surpriseDistrict, setSurpriseDistrict] = useState<District | null>(null);
+  const [surpriseTemp, setSurpriseTemp] = useState<number | null>(null);
+  const [spinning, setSpinning] = useState(false);
 
   useEffect(() => {
+    setSeasonSpotlight(getCurrentSeasonSpotlight(new Date().getMonth()));
+
     async function loadData() {
       try {
-        const [destRes, distRes, favRes] = await Promise.all([
+        const [destRes, distRes, favRes, revRes] = await Promise.all([
           fetch('/api/destinations'),
           fetch('/api/districts'),
-          fetch('/api/favorites')
+          fetch('/api/favorites'),
+          fetch('/api/reviews')
         ]);
         const destData = await destRes.json();
         const distData = await distRes.json();
         const favData = await favRes.json();
+        const revData = await revRes.json();
 
         if (destData.destinations) setDestinations(destData.destinations);
-        if (distData.districts) setDistricts(distData.districts);
+        if (distData.districts) {
+          setDistricts(distData.districts);
+          if (distData.districts.length > 0) {
+            const initial = distData.districts[14] || distData.districts[0]; // Cox's Bazar / Dhaka
+            setSurpriseDistrict(initial);
+            fetchQuickTemp(initial.lat, initial.lng);
+          }
+        }
         if (favData.favorites) {
           setFavorites(favData.favorites.map((f: any) => f.destination_id));
         }
+        if (revData.reviews) {
+          setReviews(revData.reviews.filter((r: Review) => r.status === 'approved').slice(0, 3));
+        }
       } catch (err) {
         console.error('Home load error:', err);
-      } finally {
-        setLoading(false);
       }
     }
     loadData();
   }, []);
+
+  async function fetchQuickTemp(lat: number, lng: number) {
+    try {
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m`);
+      const data = await res.json();
+      if (typeof data?.current?.temperature_2m === 'number') {
+        setSurpriseTemp(Math.round(data.current.temperature_2m));
+      }
+    } catch {
+      setSurpriseTemp(null);
+    }
+  }
+
+  const handleSpinDistrict = () => {
+    if (districts.length === 0 || spinning) return;
+    setSpinning(true);
+    let ticks = 0;
+    const interval = setInterval(() => {
+      const random = districts[Math.floor(Math.random() * districts.length)];
+      setSurpriseDistrict(random);
+      ticks++;
+      if (ticks >= 8) {
+        clearInterval(interval);
+        setSpinning(false);
+        fetchQuickTemp(random.lat, random.lng);
+      }
+    }, 90);
+  };
 
   const toggleFavorite = async (e: React.MouseEvent, destId: number) => {
     e.preventDefault();
@@ -90,12 +142,25 @@ export default function HomePage() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setShowDropdown(false);
     if (searchQuery.trim()) {
       router.push(`/destinations?search=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
 
-  // Filter featured destinations
+  const autocompleteMatches = searchQuery.trim().length > 0
+    ? destinations
+        .filter(d => {
+          const q = searchQuery.toLowerCase();
+          return (
+            d.destination_name.toLowerCase().includes(q) ||
+            (d.destination_name_bn && d.destination_name_bn.includes(q)) ||
+            (d.district_name && d.district_name.toLowerCase().includes(q))
+          );
+        })
+        .slice(0, 5)
+    : [];
+
   const filteredDestinations = destinations.filter(d => {
     if (selectedCategory !== 'All' && d.category !== selectedCategory) return false;
     if (searchQuery.trim()) {
@@ -109,22 +174,25 @@ export default function HomePage() {
     return true;
   });
 
+  const seasonalPicks = seasonSpotlight
+    ? destinations.filter(d => seasonSpotlight.categories.includes(d.category)).slice(0, 3)
+    : [];
+
   return (
     <div className="space-y-16 pb-16">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-emerald-950 via-teal-900 to-zinc-950 text-white pt-16 pb-24 px-4 sm:px-6 lg:px-8">
-        {/* Background glow effects */}
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
         <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-teal-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="relative max-w-5xl mx-auto text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold backdrop-blur-md">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>{language === 'bn' ? '৬৪ জেলায় সম্পূর্ণ ভ্রমণ সমাধান' : 'Explore All 64 Districts with AI Guidance'}</span>
+            <span>{isBn ? '৬৪ জেলায় সম্পূর্ণ ভ্রমণ সমাধান' : 'Explore All 64 Districts with AI Guidance'}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
-            {language === 'bn' ? (
+            {isBn ? (
               <>
                 রূপসী বাংলার <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 bg-clip-text text-transparent">৬৪ জেলা</span> অন্বেষণ করুন
               </>
@@ -139,8 +207,8 @@ export default function HomePage() {
             {t('hero_subtitle')}
           </p>
 
-          {/* Search Box */}
-          <form onSubmit={handleSearchSubmit} className="max-w-2xl mx-auto mt-6">
+          {/* Search Box with Live Autocomplete */}
+          <form onSubmit={handleSearchSubmit} className="max-w-2xl mx-auto mt-6 relative z-30">
             <div className="flex items-center bg-white dark:bg-zinc-900 rounded-2xl p-2 shadow-2xl shadow-black/40 border border-zinc-200 dark:border-zinc-700">
               <div className="flex items-center pl-3 text-zinc-400">
                 <Search className="w-5 h-5 text-emerald-600" />
@@ -148,7 +216,12 @@ export default function HomePage() {
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setShowDropdown(true)}
+                onBlur={() => setTimeout(() => setShowDropdown(false), 180)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowDropdown(true);
+                }}
                 placeholder={t('hero_search_placeholder')}
                 className="w-full px-3 py-2 bg-transparent text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none"
               />
@@ -156,9 +229,36 @@ export default function HomePage() {
                 type="submit"
                 className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shrink-0"
               >
-                {language === 'bn' ? 'অনুসন্ধান' : 'Search'}
+                {isBn ? 'অনুসন্ধান' : 'Search'}
               </button>
             </div>
+
+            {showDropdown && autocompleteMatches.length > 0 && (
+              <div className="absolute left-0 right-0 mt-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-2xl overflow-hidden text-left">
+                {autocompleteMatches.map((item) => (
+                  <Link
+                    key={item.destination_id}
+                    href={`/destinations/${item.destination_id}`}
+                    className="flex items-center justify-between px-4 py-3 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border-b last:border-none border-zinc-100 dark:border-zinc-800 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <img src={item.image} alt="" className="w-9 h-9 rounded-lg object-cover" />
+                      <div>
+                        <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                          {isBn && item.destination_name_bn ? item.destination_name_bn : item.destination_name}
+                        </div>
+                        <div className="text-[11px] text-zinc-400">
+                          {item.district_name} • {item.category}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                      {formatPrice(item.estimated_cost_per_day)}/d
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
           </form>
 
           {/* Action CTAs */}
@@ -184,25 +284,131 @@ export default function HomePage() {
         <div className="max-w-4xl mx-auto mt-14 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
           <div className="bg-white/5 border border-white/10 backdrop-blur-sm p-4 rounded-2xl">
             <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400">64</div>
-            <div className="text-xs text-zinc-300 mt-1">{language === 'bn' ? 'জেলায় কভারেজ' : 'Districts Covered'}</div>
+            <div className="text-xs text-zinc-300 mt-1">{isBn ? 'জেলায় কভারেজ' : 'Districts Covered'}</div>
           </div>
           <div className="bg-white/5 border border-white/10 backdrop-blur-sm p-4 rounded-2xl">
-            <div className="text-2xl sm:text-3xl font-extrabold text-teal-300">8</div>
-            <div className="text-xs text-zinc-300 mt-1">{language === 'bn' ? 'প্রশাসনিক বিভাগ' : 'Divisions Integrated'}</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-teal-300">{destinations.length || 25}</div>
+            <div className="text-xs text-zinc-300 mt-1">{isBn ? 'প্রস্তুত দর্শনীয় স্থান' : 'Curated Destinations'}</div>
           </div>
           <div className="bg-white/5 border border-white/10 backdrop-blur-sm p-4 rounded-2xl">
-            <div className="text-2xl sm:text-3xl font-extrabold text-amber-400">100%</div>
-            <div className="text-xs text-zinc-300 mt-1">{language === 'bn' ? 'এআই স্মার্ট ভ্রমণ সূচি' : 'AI Itinerary Precision'}</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-amber-400">Live</div>
+            <div className="text-xs text-zinc-300 mt-1">{isBn ? 'আবহাওয়া ও ম্যাপ' : 'Weather & OpenStreetMap'}</div>
           </div>
           <div className="bg-white/5 border border-white/10 backdrop-blur-sm p-4 rounded-2xl">
-            <div className="text-2xl sm:text-3xl font-extrabold text-cyan-300">BDT</div>
-            <div className="text-xs text-zinc-300 mt-1">{language === 'bn' ? 'লাইভ বাজেট হিসাব' : 'Dynamic Budgeting'}</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-cyan-300">BDT / $</div>
+            <div className="text-xs text-zinc-300 mt-1">{isBn ? 'রিয়েল-টাইম বাজেট' : 'Dynamic Budget Split'}</div>
           </div>
         </div>
       </section>
 
       {/* Main Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        {/* Dynamic Interactive Row: Season Spotlight + Surprise Me Roulette */}
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Season Spotlight */}
+          {seasonSpotlight && (
+            <div className="lg:col-span-2 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-zinc-900 border border-emerald-500/20 rounded-3xl p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>{isBn ? 'এই মৌসুমের সেরা পছন্দ' : 'Dynamic Season Spotlight'}</span>
+                  </span>
+                  <h2 className="text-xl font-extrabold text-zinc-900 dark:text-zinc-100 mt-1">
+                    {isBn ? seasonSpotlight.titleBn : seasonSpotlight.titleEn}
+                  </h2>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+                    {isBn ? seasonSpotlight.subtitleBn : seasonSpotlight.subtitleEn}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {seasonalPicks.map((spot) => (
+                  <Link
+                    key={spot.destination_id}
+                    href={`/destinations/${spot.destination_id}`}
+                    className="group bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden hover:border-emerald-500 transition-all shadow-sm"
+                  >
+                    <div className="h-28 relative overflow-hidden">
+                      <img src={spot.image} alt={spot.destination_name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                      <span className="absolute bottom-2 left-2 px-2 py-0.5 bg-black/70 text-white text-[10px] font-semibold rounded">
+                        {spot.district_name}
+                      </span>
+                    </div>
+                    <div className="p-3 space-y-1">
+                      <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 line-clamp-1">
+                        {isBn && spot.destination_name_bn ? spot.destination_name_bn : spot.destination_name}
+                      </div>
+                      <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        {formatPrice(spot.estimated_cost_per_day)} / day
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Surprise Me: 64-District Roulette */}
+          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-sm flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                  <Shuffle className="w-3.5 h-3.5" />
+                  <span>{isBn ? 'সারপ্রাইজ ভ্রমণ' : 'Surprise District Spin'}</span>
+                </span>
+                {surpriseTemp !== null && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 text-[11px] font-bold">
+                    <Thermometer className="w-3 h-3" />
+                    {surpriseTemp}°C
+                  </span>
+                )}
+              </div>
+
+              {surpriseDistrict && (
+                <div className={`space-y-2 pt-1 transition-opacity ${spinning ? 'opacity-60' : 'opacity-100'}`}>
+                  <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    {surpriseDistrict.division} Division
+                  </div>
+                  <h3 className="text-2xl font-black text-zinc-900 dark:text-zinc-100">
+                    {isBn ? surpriseDistrict.district_name_bn : surpriseDistrict.district_name}
+                  </h3>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
+                    {isBn && surpriseDistrict.description_bn ? surpriseDistrict.description_bn : surpriseDistrict.description}
+                  </p>
+                  <div className="flex items-center gap-3 text-[11px] text-zinc-500 pt-1">
+                    <span className="flex items-center gap-1">
+                      <Navigation className="w-3 h-3 text-emerald-500" />
+                      {getDistanceFromDhakaKm(surpriseDistrict.lat, surpriseDistrict.lng)} km from Dhaka ({estimateRoadHours(getDistanceFromDhakaKm(surpriseDistrict.lat, surpriseDistrict.lng))})
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2 pt-2">
+              <button
+                type="button"
+                onClick={handleSpinDistrict}
+                disabled={spinning}
+                className="w-full py-2.5 px-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md transition-all active:scale-95"
+              >
+                <Shuffle className={`w-4 h-4 ${spinning ? 'animate-spin' : ''}`} />
+                <span>{isBn ? 'অন্য জেলা বাছাই করুন' : 'Spin Another District'}</span>
+              </button>
+              {surpriseDistrict && (
+                <Link
+                  href={`/ai-trip?preference=${encodeURIComponent(surpriseDistrict.district_name)}`}
+                  className="block w-full text-center py-2 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-600 hover:text-white text-zinc-700 dark:text-zinc-200 rounded-xl text-xs font-semibold transition-colors"
+                >
+                  {isBn ? `${surpriseDistrict.district_name_bn} এআই ট্রিপ` : `Plan AI Trip to ${surpriseDistrict.district_name} →`}
+                </Link>
+              )}
+            </div>
+          </div>
+        </section>
+
         {/* Category Pills Filter */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
           {CATEGORIES.map((cat) => {
@@ -219,7 +425,7 @@ export default function HomePage() {
                 }`}
               >
                 <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-emerald-600'}`} />
-                <span>{language === 'bn' ? cat.labelBn : cat.labelEn}</span>
+                <span>{isBn ? cat.labelBn : cat.labelEn}</span>
               </button>
             );
           })}
@@ -236,7 +442,7 @@ export default function HomePage() {
                 </span>
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                {language === 'bn'
+                {isBn
                   ? 'জনপ্রিয় পর্যটন কেন্দ্র এবং দর্শনীয় স্থানসমূহ'
                   : 'Handpicked scenic gems, hill ranges, beaches, and historical monuments.'}
               </p>
@@ -245,7 +451,7 @@ export default function HomePage() {
               href="/destinations"
               className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
             >
-              <span>{language === 'bn' ? 'সব দর্শনীয় স্থান দেখুন' : 'View All Destinations'}</span>
+              <span>{isBn ? 'সব দর্শনীয় স্থান দেখুন' : 'View All Destinations'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -253,13 +459,13 @@ export default function HomePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredDestinations.slice(0, 6).map((dest) => {
               const isFav = favorites.includes(dest.destination_id);
+              const distKm = getDistanceFromDhakaKm(dest.lat, dest.lng);
               return (
                 <div
                   key={dest.destination_id}
                   className="group relative bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
                 >
                   <div>
-                    {/* Image & Favorite Toggle */}
                     <div className="relative h-48 overflow-hidden">
                       <img
                         src={dest.image}
@@ -279,18 +485,22 @@ export default function HomePage() {
                             ? 'bg-rose-500 text-white'
                             : 'bg-black/40 text-white hover:bg-black/60'
                         }`}
-                        title="Save to Favorites"
+                        title={t('add_to_favorite')}
                       >
                         <Heart className={`w-4 h-4 ${isFav ? 'fill-white' : ''}`} />
                       </button>
 
-                      <div className="absolute bottom-3 left-3 flex items-center gap-1 text-xs text-white/90">
-                        <MapPin className="w-3.5 h-3.5 text-emerald-400" />
-                        <span className="font-medium">{dest.district_name} District</span>
+                      <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-white/90">
+                        <span className="flex items-center gap-1 font-medium">
+                          <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+                          {dest.district_name}
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-black/50 backdrop-blur-sm text-[10px]">
+                          {distKm} km
+                        </span>
                       </div>
                     </div>
 
-                    {/* Content */}
                     <div className="p-4 space-y-2">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1 text-amber-500 text-xs font-bold">
@@ -299,21 +509,20 @@ export default function HomePage() {
                           <span className="text-zinc-400 font-normal">({dest.rating_count})</span>
                         </div>
                         <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                          Est. <span className="font-bold text-emerald-600 dark:text-emerald-400">BDT {dest.estimated_cost_per_day}</span> / day
+                          <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatPrice(dest.estimated_cost_per_day)}</span> / day
                         </div>
                       </div>
 
                       <h3 className="font-bold text-zinc-900 dark:text-zinc-100 text-base line-clamp-1 group-hover:text-emerald-600 transition-colors">
-                        {language === 'bn' && dest.destination_name_bn ? dest.destination_name_bn : dest.destination_name}
+                        {isBn && dest.destination_name_bn ? dest.destination_name_bn : dest.destination_name}
                       </h3>
 
                       <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
-                        {language === 'bn' && dest.description_bn ? dest.description_bn : dest.description}
+                        {isBn && dest.description_bn ? dest.description_bn : dest.description}
                       </p>
                     </div>
                   </div>
 
-                  {/* Card Bottom CTA */}
                   <div className="px-4 pb-4 pt-2 border-t border-zinc-100 dark:border-zinc-800">
                     <Link
                       href={`/destinations/${dest.destination_id}`}
@@ -333,20 +542,56 @@ export default function HomePage() {
           <InteractiveMap destinations={destinations} />
         </section>
 
+        {/* Live Community Reviews Pulse */}
+        {reviews.length > 0 && (
+          <section className="space-y-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                <MessageSquare className="w-5 h-5 text-emerald-500" />
+                <span>{isBn ? 'সাম্প্রতিক ভ্রমণকারীদের মতামত' : 'Live Traveler Community Pulse'}</span>
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {reviews.map((rev) => (
+                <Link
+                  key={rev.review_id}
+                  href={`/destinations/${rev.destination_id}`}
+                  className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500 rounded-2xl p-5 shadow-sm transition-all space-y-2.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">{rev.user_name}</span>
+                    <div className="flex items-center gap-0.5 text-amber-500">
+                      {Array.from({ length: rev.rating }).map((_, idx) => (
+                        <Star key={idx} className="w-3 h-3 fill-amber-500" />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 line-clamp-1">
+                    {rev.destination_name}
+                  </div>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-3 leading-relaxed">
+                    &ldquo;{rev.comment}&rdquo;
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* AI Trip Planner Spotlight Section */}
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-900 via-teal-900 to-zinc-900 text-white p-8 sm:p-12 shadow-2xl">
           <div className="relative z-10 max-w-2xl space-y-4">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{language === 'bn' ? 'স্মার্ট এআই ইঞ্জিন' : 'Powered by AI LLM'}</span>
+              <span>{isBn ? 'স্মার্ট এআই ইঞ্জিন' : 'Powered by AI LLM'}</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-              {language === 'bn'
+              {isBn
                 ? 'আপনার সময় ও বাজেটের সাথে মানানসই ভ্রমণ পরিকল্পনা'
                 : 'Plan Your Perfect Bangladesh Journey in Seconds'}
             </h2>
             <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-              {language === 'bn'
+              {isBn
                 ? 'বাজেট, দিন সংখ্যা এবং পছন্দ উল্লেখ করুন—আমাদের এআই হোটেল, যাতায়াত, দর্শনীয় স্পট ও খাবারের পূর্ণাঙ্গ গাইড প্রস্তুত করে দেবে।'
                 : 'Specify your budget, travel timeframe, and preferred vibes—whether hills of Sajek, coral beaches of Saint Martin, or haors of Sylhet—and receive an instant day-by-day itinerary with exact cost breakdown.'}
             </p>
@@ -356,7 +601,7 @@ export default function HomePage() {
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-lg shadow-amber-500/30 transition-all hover:scale-105"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>{language === 'bn' ? 'এখনই এআই ট্রিপ তৈরি করুন' : 'Launch AI Trip Generator'}</span>
+                <span>{isBn ? 'এখনই এআই ট্রিপ তৈরি করুন' : 'Launch AI Trip Generator'}</span>
               </Link>
             </div>
           </div>
@@ -378,7 +623,7 @@ export default function HomePage() {
               href="/districts"
               className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
             >
-              <span>{language === 'bn' ? 'সকল ৬৪ জেলা দেখুন' : 'Explore All 64 Districts'}</span>
+              <span>{isBn ? 'সকল ৬৪ জেলা দেখুন' : 'Explore All 64 Districts'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -395,11 +640,11 @@ export default function HomePage() {
                     {dist.division}
                   </span>
                   <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 transition-colors">
-                    {language === 'bn' ? dist.district_name_bn : dist.district_name}
+                    {isBn ? dist.district_name_bn : dist.district_name}
                   </h4>
                 </div>
                 <div className="mt-3 text-[11px] text-zinc-400 flex items-center justify-between">
-                  <span>GPS {dist.lat.toFixed(1)}°N</span>
+                  <span>{getDistanceFromDhakaKm(dist.lat, dist.lng)} km</span>
                   <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform text-emerald-500" />
                 </div>
               </Link>

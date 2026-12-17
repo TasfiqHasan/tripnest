@@ -21,7 +21,7 @@ import {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { language, toggleLanguage, t } = useLanguage();
+  const { language, toggleLanguage, currency, toggleCurrency, t } = useLanguage();
   const { user, logout, isAdmin } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -84,6 +84,15 @@ export default function Navbar() {
 
           {/* Right Action Buttons */}
           <div className="hidden md:flex items-center gap-2">
+            {/* Currency Switcher */}
+            <button
+              onClick={toggleCurrency}
+              className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-bold text-emerald-600 dark:text-emerald-400 transition-colors"
+              title="Switch Currency (BDT / USD)"
+            >
+              {currency === 'BDT' ? '৳ BDT' : '$ USD'}
+            </button>
+
             {/* Language Switcher */}
             <button
               onClick={toggleLanguage}
@@ -146,6 +155,12 @@ export default function Navbar() {
 
           {/* Mobile Menu Button */}
           <div className="flex md:hidden items-center gap-2">
+            <button
+              onClick={toggleCurrency}
+              className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-bold text-emerald-600"
+            >
+              {currency}
+            </button>
             <button
               onClick={toggleLanguage}
               className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-bold"
