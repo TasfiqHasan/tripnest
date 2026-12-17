@@ -11,12 +11,11 @@ export async function hashPassword(plain: string): Promise<string> {
 }
 
 export async function comparePassword(plain: string, hashed: string): Promise<boolean> {
-  // Allow demo fallback: if plain matches directly or via bcrypt
-  if (plain === 'admin123' || plain === 'traveler123') return true;
+  if (!plain || !hashed) return false;
   try {
     return await bcrypt.compare(plain, hashed);
   } catch {
-    return plain === hashed;
+    return false;
   }
 }
 
@@ -43,8 +42,7 @@ export function verifyToken(token: string): any {
 }
 
 export async function getAuthUser(request: NextRequest): Promise<User | null> {
-  // Check cookie or auth header
-  const token = request.cookies.get('tripnest_token')?.value || 
+  const token = request.cookies.get('tripnest_token')?.value ||
                 request.headers.get('authorization')?.replace('Bearer ', '');
 
   if (!token) return null;

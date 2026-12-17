@@ -275,6 +275,12 @@ export async function createReview(reviewData: {
   }
 
   memReviews.unshift(newReview);
+  const dest = memDestinations.find(d => d.destination_id === newReview.destination_id);
+  if (dest) {
+    const newCount = dest.rating_count + 1;
+    dest.avg_rating = Number((((dest.avg_rating * dest.rating_count) + newReview.rating) / newCount).toFixed(1));
+    dest.rating_count = newCount;
+  }
   return newReview;
 }
 
@@ -367,6 +373,7 @@ export async function createTrip(tripData: Partial<Trip>): Promise<Trip> {
     budget: Number(tripData.budget) || 10000,
     number_of_travelers: Number(tripData.number_of_travelers) || 1,
     destinations: tripData.destinations || [],
+    packing_checklist: tripData.packing_checklist || [],
     estimated_expenses: tripData.estimated_expenses || {
       accommodation: 4000,
       transport: 3000,
@@ -389,7 +396,57 @@ export async function createTrip(tripData: Partial<Trip>): Promise<Trip> {
   return newTrip;
 }
 
+export async function updateTrip(tripId: number, updates: Partial<Trip>): Promise<Trip | null> {
+  const { isConnected } = await connectToDatabase();
+  if (isConnected) {
+    try {
+      const doc = await TripModel.findOneAndUpdate(
+        { trip_id: tripId },
+        { $set: updates },
+        { new: true }
+      ).lean();
+      if (doc) return doc as unknown as Trip;
+    } catch {}
+  }
+
+  const idx = memTrips.findIndex(t => t.trip_id === tripId);
+  if (idx >= 0) {
+    memTrips[idx] = { ...memTrips[idx], ...updates };
+    return memTrips[idx];
+  }
+  return null;
+}
+
+export async function deleteTrip(tripId: number): Promise<boolean> {
+  const { isConnected } = await connectToDatabase();
+  if (isConnected) {
+    try {
+      await TripModel.deleteOne({ trip_id: tripId });
+    } catch {}
+  }
+  memTrips = memTrips.filter(t => t.trip_id !== tripId);
+  return true;
+}
+
 // =================== AI TRIPS ===================
+export async function getAITrips(userId?: number | string): Promise<AITrip[]> {
+  const { isConnected } = await connectToDatabase();
+  let list = memAITrips;
+
+  if (isConnected) {
+    try {
+      const query = userId ? { user_id: userId } : {};
+      const docs = await AITripModel.find(query).sort({ created_at: -1 }).lean();
+      if (docs.length > 0) list = docs as unknown as AITrip[];
+    } catch {}
+  }
+
+  if (userId) {
+    return list.filter(t => String(t.user_id) === String(userId));
+  }
+  return list;
+}
+
 export async function saveAITrip(data: Partial<AITrip>): Promise<AITrip> {
   const record: AITrip = {
     ai_trip_id: Date.now(),
@@ -398,6 +455,7 @@ export async function saveAITrip(data: Partial<AITrip>): Promise<AITrip> {
     travel_days: Number(data.travel_days) || 3,
     interests: data.interests || 'Nature and Culture',
     destination_preference: data.destination_preference || '',
+    language: data.language || 'en',
     generated_itinerary: data.generated_itinerary || '',
     created_at: new Date().toISOString()
   };

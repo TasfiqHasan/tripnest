@@ -29,7 +29,9 @@ const CATEGORIES = [
   { key: 'Hills', labelEn: 'Hills & Clouds', labelBn: 'পাহাড় ও মেঘ', icon: Mountain },
   { key: 'Natural', labelEn: 'Nature & Haor', labelBn: 'প্রকৃতি ও হাওর', icon: Camera },
   { key: 'Historical', labelEn: 'Historical Heritage', labelBn: 'ঐতিহাসিক নিদর্শন', icon: Landmark },
-  { key: 'Adventure', labelEn: 'Adventure & Safari', labelBn: 'অ্যাডভেঞ্চার', icon: Compass }
+  { key: 'Cultural', labelEn: 'Cultural & Markets', labelBn: 'সাংস্কৃতিক ও ঐতিহ্য', icon: Compass },
+  { key: 'Adventure', labelEn: 'Adventure & Safari', labelBn: 'অ্যাডভেঞ্চার', icon: Compass },
+  { key: 'Religious', labelEn: 'Religious', labelBn: 'ধর্মীয় ও আধ্যাত্মিক', icon: Landmark }
 ];
 
 export default function HomePage() {

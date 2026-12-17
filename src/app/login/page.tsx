@@ -10,7 +10,7 @@ import { Compass, Lock, Mail, ArrowRight, ShieldCheck, User } from 'lucide-react
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
-  const { language } = useLanguage();
+  const { t } = useLanguage();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -53,20 +53,18 @@ export default function LoginPage() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
-        {/* Header */}
         <div className="text-center space-y-2">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md">
             <Compass className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-black text-zinc-900 dark:text-zinc-100">
-            {language === 'bn' ? 'লগইন করুন' : 'Sign in to TripNest'}
+            {t('login_title')}
           </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            {language === 'bn' ? 'আপনার ভ্রমণ অ্যাকাউন্ট ও পছন্দের স্থানগুলো অ্যাক্সেস করুন' : 'Access your saved trips, favorites, reviews and personalized plans'}
+            {t('login_subtitle')}
           </p>
         </div>
 
-        {/* Quick Demo Login Pills */}
         <div className="space-y-2">
           <span className="text-[11px] font-semibold text-zinc-400 block text-center uppercase tracking-wider">
             Quick One-Click Demo Access
@@ -96,18 +94,16 @@ export default function LoginPage() {
           <span className="bg-white dark:bg-zinc-900 px-3 text-[10px] text-zinc-400 font-semibold uppercase absolute">or</span>
         </div>
 
-        {/* Error message */}
         {error && (
           <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold text-center">
             {error}
           </div>
         )}
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Email Address
+              {t('email_label')}
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -124,7 +120,7 @@ export default function LoginPage() {
 
           <div className="space-y-1">
             <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Password
+              {t('password_label')}
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -144,15 +140,14 @@ export default function LoginPage() {
             disabled={submitting}
             className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md transition-all flex items-center justify-center gap-1.5"
           >
-            <span>{submitting ? 'Authenticating...' : 'Sign In'}</span>
+            <span>{submitting ? '...' : t('sign_in_btn')}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
         <p className="text-center text-xs text-zinc-500">
-          Don&apos;t have an account?{' '}
           <Link href="/register" className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline">
-            Register here
+            {t('nav_register')}
           </Link>
         </p>
       </div>

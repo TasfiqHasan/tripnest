@@ -7,6 +7,7 @@ export interface IAITrip extends Document {
   travel_days: number;
   interests: string;
   destination_preference?: string;
+  language?: 'en' | 'bn';
   generated_itinerary: any;
   created_at: Date;
 }
@@ -18,6 +19,7 @@ const AITripSchema = new Schema<IAITrip>({
   travel_days: { type: Number, required: true },
   interests: { type: String, required: true },
   destination_preference: { type: String, default: '' },
+  language: { type: String, enum: ['en', 'bn'], default: 'en' },
   generated_itinerary: { type: Schema.Types.Mixed, required: true },
   created_at: { type: Date, default: Date.now }
 });

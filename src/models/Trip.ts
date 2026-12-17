@@ -16,6 +16,7 @@ export interface ITrip extends Document {
   budget: number;
   number_of_travelers: number;
   destinations: ITripDestination[];
+  packing_checklist?: Array<{ id: string; item: string; checked: boolean }>;
   estimated_expenses?: {
     accommodation: number;
     transport: number;
@@ -33,6 +34,12 @@ const TripDestinationSubSchema = new Schema({
   notes: { type: String, default: '' }
 }, { _id: false });
 
+const PackingItemSubSchema = new Schema({
+  id: { type: String, required: true },
+  item: { type: String, required: true },
+  checked: { type: Boolean, default: false }
+}, { _id: false });
+
 const TripSchema = new Schema<ITrip>({
   trip_id: { type: Number, required: true, unique: true },
   user_id: { type: Schema.Types.Mixed, required: true, ref: 'User' },
@@ -42,6 +49,7 @@ const TripSchema = new Schema<ITrip>({
   budget: { type: Number, required: true, default: 0 },
   number_of_travelers: { type: Number, required: true, default: 1 },
   destinations: [TripDestinationSubSchema],
+  packing_checklist: { type: [PackingItemSubSchema], default: [] },
   estimated_expenses: {
     accommodation: { type: Number, default: 0 },
     transport: { type: Number, default: 0 },

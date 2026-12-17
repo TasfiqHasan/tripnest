@@ -1,35 +1,32 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { Destination, District, Review, User } from '@/types';
-import { 
-  ShieldAlert, 
-  MapPin, 
-  MessageSquare, 
-  Users, 
-  Plus, 
-  Trash2, 
-  Check, 
-  X, 
+import {
+  ShieldAlert,
+  MapPin,
+  MessageSquare,
+  Users,
+  Plus,
+  Trash2,
+  Check,
+  X,
   Star,
-  ExternalLink,
-  Layers,
-  CheckCircle2,
-  AlertCircle
+  Lock
 } from 'lucide-react';
 
 export default function AdminPage() {
-  const { user, isAdmin } = useAuth();
-  const { language, t } = useLanguage();
+  const { loading: authLoading, isAdmin } = useAuth();
+  const { t } = useLanguage();
 
   const [activeTab, setActiveTab] = useState<'destinations' | 'reviews' | 'users'>('destinations');
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [districts, setDistricts] = useState<District[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
 
   // New Destination Form modal state
   const [showAddModal, setShowAddModal] = useState(false);
@@ -46,6 +43,7 @@ export default function AdminPage() {
   const [creatingDest, setCreatingDest] = useState(false);
 
   useEffect(() => {
+    if (!isAdmin) return;
     async function loadAdminData() {
       try {
         const [destRes, distRes, revRes, usersRes] = await Promise.all([
@@ -66,12 +64,10 @@ export default function AdminPage() {
         if (usersData.users) setUsers(usersData.users);
       } catch (err) {
         console.error('Admin load error:', err);
-      } finally {
-        setLoading(false);
       }
     }
     loadAdminData();
-  }, []);
+  }, [isAdmin]);
 
   const handleDeleteDestination = async (id: number) => {
     if (!confirm('Are you sure you want to delete this destination?')) return;
@@ -128,8 +124,8 @@ export default function AdminPage() {
       if (res.ok && data.destination) {
         setDestinations([data.destination, ...destinations]);
         setShowAddModal(false);
-        // Reset form
         setNewDestName('');
+        setNewDestNameBn('');
         setNewDesc('');
         setNewLocation('');
       }
@@ -139,6 +135,32 @@ export default function AdminPage() {
       setCreatingDest(false);
     }
   };
+
+  if (authLoading) {
+    return <div className="p-16 text-center text-xs text-zinc-500">Verifying administrator permissions...</div>;
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-20 text-center space-y-5">
+        <div className="w-16 h-16 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center">
+          <Lock className="w-8 h-8" />
+        </div>
+        <h1 className="text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
+          {t('admin_locked_title')}
+        </h1>
+        <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
+          {t('admin_locked_desc')}
+        </p>
+        <Link
+          href="/login"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md transition-colors"
+        >
+          {t('nav_login')}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -189,16 +211,16 @@ export default function AdminPage() {
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 rounded-2xl shadow-sm">
           <div className="text-xs text-zinc-500">System Users</div>
           <div className="text-2xl font-black text-purple-500 mt-1">
-            {users.length || 2}
+            {users.length}
           </div>
         </div>
       </div>
 
       {/* Admin Tabs */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2">
+      <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2 overflow-x-auto">
         <button
           onClick={() => setActiveTab('destinations')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
             activeTab === 'destinations'
               ? 'bg-emerald-600 text-white shadow-sm'
               : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -210,7 +232,7 @@ export default function AdminPage() {
 
         <button
           onClick={() => setActiveTab('reviews')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
             activeTab === 'reviews'
               ? 'bg-emerald-600 text-white shadow-sm'
               : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -222,14 +244,14 @@ export default function AdminPage() {
 
         <button
           onClick={() => setActiveTab('users')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
             activeTab === 'users'
               ? 'bg-emerald-600 text-white shadow-sm'
               : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
           }`}
         >
           <Users className="w-3.5 h-3.5" />
-          <span>{t('manage_users')} ({users.length || 2})</span>
+          <span>{t('manage_users')} ({users.length})</span>
         </button>
       </div>
 
@@ -246,7 +268,7 @@ export default function AdminPage() {
                   <th className="p-3.5">Coordinates</th>
                   <th className="p-3.5">Daily Budget</th>
                   <th className="p-3.5">Rating</th>
-                  <th className="p-3.5 text-right">Actions</th>
+                  <th className="p-3.5 text-right">{t('action')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -289,7 +311,7 @@ export default function AdminPage() {
                       <button
                         onClick={() => handleDeleteDestination(d.destination_id)}
                         className="p-1.5 text-zinc-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
-                        title="Delete Destination"
+                        title={t('delete')}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -344,14 +366,14 @@ export default function AdminPage() {
                   <button
                     onClick={() => handleUpdateReviewStatus(rev.review_id, 'approved')}
                     className="p-1.5 bg-emerald-50 dark:bg-emerald-950 text-emerald-600 rounded-lg hover:bg-emerald-100 transition-colors"
-                    title="Approve"
+                    title={t('approve')}
                   >
                     <Check className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => handleUpdateReviewStatus(rev.review_id, 'rejected')}
                     className="p-1.5 bg-rose-50 dark:bg-rose-950 text-rose-600 rounded-lg hover:bg-rose-100 transition-colors"
-                    title="Reject"
+                    title={t('reject')}
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -377,10 +399,7 @@ export default function AdminPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                {(users.length > 0 ? users : [
-                  { user_id: 1, name: 'Admin User', email: 'admin@tripnest.com', role: 'admin', preferred_language: 'en', created_at: '2026-01-10' },
-                  { user_id: 2, name: 'Rahim Chowdhury', email: 'traveler@tripnest.com', role: 'traveler', preferred_language: 'en', created_at: '2026-02-15' }
-                ]).map((u) => (
+                {users.map((u) => (
                   <tr key={u.user_id}>
                     <td className="p-3.5 font-bold text-zinc-900 dark:text-zinc-100">{u.name}</td>
                     <td className="p-3.5 text-zinc-500">{u.email}</td>
@@ -410,7 +429,7 @@ export default function AdminPage() {
             <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                 <Plus className="w-4 h-4 text-emerald-600" />
-                <span>Add New Tourist Destination</span>
+                <span>{t('add_destination')}</span>
               </h3>
               <button
                 onClick={() => setShowAddModal(false)}
@@ -471,6 +490,7 @@ export default function AdminPage() {
                     <option value="Historical">Historical</option>
                     <option value="Beach">Beach</option>
                     <option value="Hills">Hills</option>
+                    <option value="Cultural">Cultural</option>
                     <option value="Adventure">Adventure</option>
                     <option value="Religious">Religious</option>
                   </select>

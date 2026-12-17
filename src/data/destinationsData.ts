@@ -3,7 +3,7 @@ import { Destination } from '../types';
 export const INITIAL_DESTINATIONS: Destination[] = [
   {
     destination_id: 101,
-    district_id: 15, // Cox's Bazar
+    district_id: 15,
     district_name: "Cox's Bazar",
     destination_name: "Cox's Bazar Sea Beach & Marine Drive",
     destination_name_bn: "কক্সবাজার সমুদ্র সৈকত ও মেরিন ড্রাইভ",
@@ -16,11 +16,21 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 92.0058,
     avg_rating: 4.8,
     rating_count: 142,
-    estimated_cost_per_day: 3500
+    estimated_cost_per_day: 3500,
+    best_season: "November – March (Cool & Sunny)",
+    best_season_bn: "নভেম্বর – মার্চ (শীতকাল, রৌদ্রোজ্জ্বল)",
+    how_to_get_there: [
+      { mode: "Flight", route: "Dhaka (DAC) → Cox's Bazar (CXB) Domestic Flight", route_bn: "ঢাকা → কক্সবাজার সরাসরি ফ্লাইট", duration: "1 hr 05 min", estimated_fare: "BDT 4,500 – 8,500" },
+      { mode: "Train", route: "Dhaka Kamalapur → Cox's Bazar Iconic Station (Cox's Bazar Express)", route_bn: "ঢাকা কমলাপুর → কক্সবাজার এক্সপ্রেস ট্রেন", duration: "8 hrs 30 min", estimated_fare: "BDT 695 – 2,380" },
+      { mode: "Bus", route: "Dhaka (Sayedabad/Gabtoli) → Cox's Bazar AC/Non-AC Coach", route_bn: "ঢাকা → কক্সবাজার এসি/নন-এসি বাস", duration: "9 – 10 hrs", estimated_fare: "BDT 900 – 2,200" }
+    ],
+    local_food: ["Rupchanda Fish Fry", "Loitta Dry Fish Bhorta", "Burmese Achar", "Coconut Water"],
+    local_food_bn: ["রূপচাঁদা মাছ ভাজা", "লইট্টা শুঁটকি ভর্তা", "বার্মিজ আচার", "তাজা ডাব"],
+    emergency_contact: "Tourist Police Cox's Bazar: +880 1320-160000 | National Emergency: 999"
   },
   {
     destination_id: 102,
-    district_id: 18, // Khagrachhari / Rangamati border
+    district_id: 18,
     district_name: "Khagrachhari",
     destination_name: "Sajek Valley - Kingdom of Clouds",
     destination_name_bn: "সাজেক ভ্যালি - মেঘের উপত্যকা",
@@ -33,11 +43,20 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 92.2938,
     avg_rating: 4.9,
     rating_count: 215,
-    estimated_cost_per_day: 4000
+    estimated_cost_per_day: 4000,
+    best_season: "August – February (Peak Clouds in Monsoon & Autumn)",
+    best_season_bn: "আগস্ট – ফেব্রুয়ারি (শরৎ ও শীতে মেঘের ভেলা)",
+    how_to_get_there: [
+      { mode: "Bus", route: "Dhaka → Khagrachhari Town (Overnight Coach)", route_bn: "ঢাকা → খাগড়াছড়ি শহর (রাতের কোচ)", duration: "7 – 8 hrs", estimated_fare: "BDT 750 – 1,500" },
+      { mode: "Local", route: "Khagrachhari / Dighinala → Sajek Ruilui Para via Chander Gari (4WD)", route_bn: "খাগড়াছড়ি → সাজেক চান্দের গাড়ি (৪x৪ জিপ)", duration: "2.5 – 3 hrs", estimated_fare: "BDT 7,000 – 9,500 (Round Jeep)" }
+    ],
+    local_food: ["Bamboo Chicken (Banshe Ranna)", "Pahari Sweet Oranges", "Jhum Rice", "Hill Pineapples"],
+    local_food_bn: ["বাঁশে রান্না মুরগি", "পাহাড়ি কমলা", "জুমের ভাত", "পাহাড়ি আনারস"],
+    emergency_contact: "Baghaichhari Army Checkpost & Tourist Help: 999 (Carry NID/Passport)"
   },
   {
     destination_id: 103,
-    district_id: 26, // Moulvibazar
+    district_id: 26,
     district_name: "Moulvibazar",
     destination_name: "Sreemangal Tea Estates & Lawachara National Park",
     destination_name_bn: "শ্রীমঙ্গল চা বাগান ও লাউয়াছড়া জাতীয় উদ্যান",
@@ -50,11 +69,20 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 91.7296,
     avg_rating: 4.7,
     rating_count: 98,
-    estimated_cost_per_day: 3000
+    estimated_cost_per_day: 3000,
+    best_season: "October – April & Monsoon (Lush Green Tea)",
+    best_season_bn: "অক্টোবর – এপ্রিল ও বর্ষাকাল",
+    how_to_get_there: [
+      { mode: "Train", route: "Dhaka Kamalapur → Sreemangal (Parabat / Jayantika / Kalni Express)", route_bn: "ঢাকা → শ্রীমঙ্গল আন্তঃনগর ট্রেন", duration: "4.5 hrs", estimated_fare: "BDT 275 – 850" },
+      { mode: "Bus", route: "Dhaka (Fakirapool/Sayedabad) → Sreemangal", route_bn: "ঢাকা → শ্রীমঙ্গল বাস", duration: "5 hrs", estimated_fare: "BDT 550 – 1,100" }
+    ],
+    local_food: ["Seven-Layer Tea (Nilkantha)", "Shatkora Beef Curry", "Sreemangal Lemon & Pineapple"],
+    local_food_bn: ["নীলকণ্ঠ সাত রঙের চা", "সাতকরা গরুর মাংস", "শ্রীমঙ্গলের লেবু ও আনারস"],
+    emergency_contact: "Tourist Police Sylhet Zone / Sreemangal: +880 1320-158000"
   },
   {
     destination_id: 104,
-    district_id: 37, // Khulna / Bagerhat / Satkhira
+    district_id: 37,
     district_name: "Khulna",
     destination_name: "Sundarbans Mangrove Forest",
     destination_name_bn: "সুন্দরবন ম্যানগ্রোভ বন",
@@ -67,11 +95,21 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 89.1833,
     avg_rating: 4.9,
     rating_count: 175,
-    estimated_cost_per_day: 5500
+    estimated_cost_per_day: 5500,
+    best_season: "November – February (Calm Rivers & Mild Weather)",
+    best_season_bn: "নভেম্বর – ফেব্রুয়ারি (শীতকাল)",
+    how_to_get_there: [
+      { mode: "Train", route: "Dhaka → Khulna (Sundarban / Chitra Express via Padma Bridge)", route_bn: "ঢাকা → খুলনা ট্রেন (পদ্মা সেতু হয়ে)", duration: "5.5 hrs", estimated_fare: "BDT 500 – 1,500" },
+      { mode: "Bus", route: "Dhaka → Khulna / Mongla via Padma Bridge", route_bn: "ঢাকা → খুলনা/মোংলা বাস", duration: "4.5 – 5 hrs", estimated_fare: "BDT 650 – 1,300" },
+      { mode: "Launch", route: "Khulna Jailkhana Ghat / Mongla → Kotka & Karamjol Cruise Vessel", route_bn: "খুলনা/মোংলা → কটকা ও করমজল ক্রুজ", duration: "3-Day Expedition", estimated_fare: "BDT 8,500 – 18,000 (Package)" }
+    ],
+    local_food: ["Sundarban Wild Honey", "Chui Jhal Beef/Mutton", "Bagda Golda Prawn Curry"],
+    local_food_bn: ["সুন্দরবনের খাঁটি মধু", "চুইঝাল মাংস", "গলদা ও বাগদা চিংড়ি"],
+    emergency_contact: "Forest Dept. & Coast Guard Khulna: 999 / 16111"
   },
   {
     destination_id: 105,
-    district_id: 17, // Bandarban
+    district_id: 17,
     district_name: "Bandarban",
     destination_name: "Nilgiri & Nafakhum Waterfall",
     destination_name_bn: "নীলগিরি ও নাফাখুম জলপ্রপাত",
@@ -84,11 +122,20 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 92.2184,
     avg_rating: 4.8,
     rating_count: 130,
-    estimated_cost_per_day: 4500
+    estimated_cost_per_day: 4500,
+    best_season: "September – March (Post-Monsoon Waterfalls & Winter Clouds)",
+    best_season_bn: "সেপ্টেম্বর – মার্চ",
+    how_to_get_there: [
+      { mode: "Bus", route: "Dhaka → Bandarban Town (Overnight Bus)", route_bn: "ঢাকা → বান্দরবান বাস", duration: "8 hrs", estimated_fare: "BDT 850 – 1,800" },
+      { mode: "Local", route: "Bandarban → Thanchi (Chander Gari) → Remakri (Engine Boat)", route_bn: "বান্দরবান → থানচি (জীপ) → রেমাক্রি (ইঞ্জিন নৌকা)", duration: "5 hrs", estimated_fare: "BDT 4,500 – 7,000 (Shared)" }
+    ],
+    local_food: ["Mundi (Marma Noodle Soup)", "Nappi Hill Dish", "Fresh Dragon Fruit & Papaya"],
+    local_food_bn: ["মারমা মুন্ডি", "পাহাড়ি ফল ও জুমের সবজি", "বাঁশ কোড়ল"],
+    emergency_contact: "Bandarban Tourist Police: +880 1320-161000 | Local Guide Mandatory for Thanchi"
   },
   {
     destination_id: 106,
-    district_id: 25, // Sylhet
+    district_id: 25,
     district_name: "Sylhet",
     destination_name: "Ratargul Swamp Forest & Jaflong",
     destination_name_bn: "রাতারগুল সোয়াম্প ফরেস্ট ও জাফলং",
@@ -101,11 +148,21 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 91.9317,
     avg_rating: 4.6,
     rating_count: 112,
-    estimated_cost_per_day: 3200
+    estimated_cost_per_day: 3200,
+    best_season: "June – October (Submerged Swamp Forest) & Winter",
+    best_season_bn: "জুন – অক্টোবর (ভরা বর্ষায় রাতারগুল)",
+    how_to_get_there: [
+      { mode: "Flight", route: "Dhaka (DAC) → Sylhet Osmani (ZYL)", route_bn: "ঢাকা → সিলেট ফ্লাইট", duration: "45 min", estimated_fare: "BDT 3,800 – 7,000" },
+      { mode: "Train", route: "Dhaka Kamalapur → Sylhet Railway Station", route_bn: "ঢাকা → সিলেট ট্রেন", duration: "6.5 hrs", estimated_fare: "BDT 375 – 1,200" },
+      { mode: "Local", route: "Sylhet City → Ratargul / Jaflong (CNG / Reserved Car)", route_bn: "সিলেট শহর → রাতারগুল/জাফলং (সিএনজি/কার)", duration: "1.5 hrs", estimated_fare: "BDT 1,500 – 3,500" }
+    ],
+    local_food: ["Akhni Biryani", "Panshi / Pach Bhai Restaurant Platter", "Shatkora Duck Curry"],
+    local_food_bn: ["সিলেটি আখনি বিরিয়ানি", "পাঁচ ভাই / পানসী ভর্তা ভাত", "সাতকরা হাঁসের মাংস"],
+    emergency_contact: "Sylhet Tourist Police: +880 1320-158500"
   },
   {
     destination_id: 107,
-    district_id: 27, // Sunamganj
+    district_id: 27,
     district_name: "Sunamganj",
     destination_name: "Tanguar Haor & Shimul Bagan",
     destination_name_bn: "টাঙ্গুয়ার হাওর ও শিমুল বাগান",
@@ -118,11 +175,20 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 91.0772,
     avg_rating: 4.9,
     rating_count: 164,
-    estimated_cost_per_day: 4200
+    estimated_cost_per_day: 4200,
+    best_season: "June – September (Houseboats) & February (Red Shimul Blossoms)",
+    best_season_bn: "জুন – সেপ্টেম্বর (বর্ষার হাউসবোট) ও ফেব্রুয়ারি (শিমুল ফুল)",
+    how_to_get_there: [
+      { mode: "Bus", route: "Dhaka (Sayedabad/Mohakhali) → Sunamganj Town", route_bn: "ঢাকা → সুনামগঞ্জ বাস", duration: "7 hrs", estimated_fare: "BDT 750 – 1,400" },
+      { mode: "Local", route: "Sunamganj → Tahirpur Ghat (CNG/Bike) → Houseboat Cruise", route_bn: "সুনামগঞ্জ → তাহিরপুর ঘাট → হাউসবোট", duration: "1 hr + Cruise", estimated_fare: "BDT 2,500 – 6,000/person" }
+    ],
+    local_food: ["Fresh Haor Fish Curry (Boal/Chital)", "Roasted Duck (Haor Hash)", "Barbecue on Boat"],
+    local_food_bn: ["টাটকা হাওরের মাছ (বোয়াল/চিতল)", "হাঁসের মাংস ভুনা", "বোট বারবিকিউ"],
+    emergency_contact: "Tahirpur Upazila Admin & Police: 999"
   },
   {
     destination_id: 108,
-    district_id: 15, // Cox's Bazar / Saint Martin
+    district_id: 15,
     district_name: "Cox's Bazar",
     destination_name: "Saint Martin's Coral Island & Chera Dwip",
     destination_name_bn: "সেন্ট মার্টিন প্রবাল দ্বীপ ও ছেঁড়া দ্বীপ",
@@ -135,11 +201,20 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 92.3225,
     avg_rating: 4.8,
     rating_count: 188,
-    estimated_cost_per_day: 4800
+    estimated_cost_per_day: 4800,
+    best_season: "November – February (Tourist Ships Operational)",
+    best_season_bn: "নভেম্বর – ফেব্রুয়ারি (জাহাজ চলাচলের মৌসুম)",
+    how_to_get_there: [
+      { mode: "Bus", route: "Dhaka → Cox's Bazar / Teknaf Damdamiya Ghat", route_bn: "ঢাকা → কক্সবাজার/টেকনাফ বাস", duration: "10 – 11 hrs", estimated_fare: "BDT 1,100 – 2,400" },
+      { mode: "Launch", route: "Cox's Bazar / Teknaf → Saint Martin Jetty (Cruise Ship)", route_bn: "কক্সবাজার/টেকনাফ → সেন্ট মার্টিন জাহাজ", duration: "2.5 – 5 hrs", estimated_fare: "BDT 1,200 – 3,500 (Round)" }
+    ],
+    local_food: ["Coral & Red Snapper BBQ", "Fresh Green Coconut", "Squid & Lobster Fry"],
+    local_food_bn: ["রুপচাঁদা/কোরাল বারবিকিউ", "দ্বীপের ডাব", "ক্যালিমারি ও লবস্টার ফ্রাই"],
+    emergency_contact: "Coast Guard Saint Martin: 16111 | Carry Valid Ticket & NID"
   },
   {
     destination_id: 109,
-    district_id: 1, // Dhaka
+    district_id: 1,
     district_name: "Dhaka",
     destination_name: "Lalbagh Fort & Ahsan Manzil",
     destination_name_bn: "লালবাগ কেল্লা ও আহসান মঞ্জিল",
@@ -152,11 +227,19 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 90.3881,
     avg_rating: 4.6,
     rating_count: 95,
-    estimated_cost_per_day: 1800
+    estimated_cost_per_day: 1800,
+    best_season: "October – March (Pleasant Walking Weather)",
+    best_season_bn: "অক্টোবর – মার্চ",
+    how_to_get_there: [
+      { mode: "Local", route: "Dhaka Metro Rail (MRT Line 6) to Shahbagh/Motijheel + Rickshaw/CNG to Old Dhaka", route_bn: "ঢাকা মেট্রোরেল → রিকশা/সিএনজি (পুরান ঢাকা)", duration: "30 – 45 min", estimated_fare: "BDT 80 – 250" }
+    ],
+    local_food: ["Haji Biriyani", "Nanna Morog Polao", "Beauty Lassi & Falooda", "Bakarkhani"],
+    local_food_bn: ["হাজীর বিরিয়ানি", "নান্না মোরগ পোলাও", "বিউটি লাচ্ছি", "বাকরখানি"],
+    emergency_contact: "Old Dhaka Tourist Help / Lalbagh Police: 999 (Closed Sunday/Monday check schedule)"
   },
   {
     destination_id: 110,
-    district_id: 38, // Bagerhat
+    district_id: 38,
     district_name: "Bagerhat",
     destination_name: "Sixty Dome Mosque (UNESCO)",
     destination_name_bn: "ষাট গম্বুজ মসজিদ (ইউনেস্কো)",
@@ -169,11 +252,19 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 89.7417,
     avg_rating: 4.7,
     rating_count: 82,
-    estimated_cost_per_day: 2200
+    estimated_cost_per_day: 2200,
+    best_season: "November – March",
+    best_season_bn: "নভেম্বর – মার্চ",
+    how_to_get_there: [
+      { mode: "Bus", route: "Dhaka (Gabtoli/Sayedabad) → Bagerhat via Padma Bridge", route_bn: "ঢাকা → বাগেরহাট (পদ্মা সেতু হয়ে)", duration: "4.5 hrs", estimated_fare: "BDT 600 – 1,100" }
+    ],
+    local_food: ["Narikeli Chingri (Coconut Prawn)", "Bagerhat Chui Jhal", "Date Palm Jaggery (Khejur Gur)"],
+    local_food_bn: ["নারিকেল চিংড়ি", "বাগেরহাটের চুইঝাল", "খেজুর গুড়"],
+    emergency_contact: "Bagerhat Sadar Police & Museum Helpdesk: 999"
   },
   {
     destination_id: 111,
-    district_id: 33, // Naogaon
+    district_id: 33,
     district_name: "Naogaon",
     destination_name: "Somapura Mahavihara at Paharpur",
     destination_name_bn: "পাহাড়পুর সোমপুর মহাবিহার",
@@ -186,11 +277,20 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 88.9772,
     avg_rating: 4.7,
     rating_count: 67,
-    estimated_cost_per_day: 2000
+    estimated_cost_per_day: 2000,
+    best_season: "November – March",
+    best_season_bn: "নভেম্বর – মার্চ",
+    how_to_get_there: [
+      { mode: "Train", route: "Dhaka → Jamalganj / Joypurhat Station + Auto to Paharpur", route_bn: "ঢাকা → জামালগঞ্জ/জয়পুরহাট ট্রেন + অটো", duration: "6.5 hrs", estimated_fare: "BDT 360 – 950" },
+      { mode: "Bus", route: "Dhaka → Naogaon / Joypurhat Coach", route_bn: "ঢাকা → নওগাঁ/জয়পুরহাট বাস", duration: "6.5 hrs", estimated_fare: "BDT 650 – 1,200" }
+    ],
+    local_food: ["Naogaon Paira Sandesh", "Rajshahi Mangoes (Summer)", "Pitha & Curd"],
+    local_food_bn: ["নওগাঁর প্যারা সন্দেশ", "নওগাঁর আম", "দেশীয় দই"],
+    emergency_contact: "Badalgachhi Police Station: 999"
   },
   {
     destination_id: 112,
-    district_id: 48, // Patuakhali
+    district_id: 48,
     district_name: "Patuakhali",
     destination_name: "Kuakata Sea Beach - Daughter of Sea",
     destination_name_bn: "কুয়াকাটা সমুদ্র সৈকত - সাগরকন্যা",
@@ -203,14 +303,23 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 90.1167,
     avg_rating: 4.6,
     rating_count: 94,
-    estimated_cost_per_day: 3200
+    estimated_cost_per_day: 3200,
+    best_season: "November – March",
+    best_season_bn: "নভেম্বর – মার্চ",
+    how_to_get_there: [
+      { mode: "Bus", route: "Dhaka (Sayedabad/Gabtoli) → Kuakata Direct via Padma Bridge", route_bn: "ঢাকা → কুয়াকাটা সরাসরি বাস (পদ্মা সেতু হয়ে)", duration: "6 – 7 hrs", estimated_fare: "BDT 750 – 1,500" },
+      { mode: "Launch", route: "Dhaka Sadarghat → Patuakhali / Khepupara Launch + Bus", route_bn: "সদরঘাট → পটুয়াখালী লঞ্চ + বাস", duration: "11 hrs", estimated_fare: "BDT 500 – 2,200" }
+    ],
+    local_food: ["Hilsa Fry", "Crab & Sea Fish BBQ", "Rakhaine Pitha", "Buffalo Curd"],
+    local_food_bn: ["ইলিশ ভাজা", "কাঁকড়া ও সামুদ্রিক মাছ বারবিকিউ", "রাখাইন পিঠা"],
+    emergency_contact: "Tourist Police Kuakata Zone: +880 1320-163000"
   },
   {
     destination_id: 113,
-    district_id: 16, // Rangamati
+    district_id: 16,
     district_name: "Rangamati",
     destination_name: "Kaptai Lake & Hanging Bridge",
-    destination_name_bn: "কাপ্তai হ্রদ ও ঝুলন্ত সেতু",
+    destination_name_bn: "কাপ্তাই হ্রদ ও ঝুলন্ত সেতু",
     category: "Natural",
     description: "The largest man-made freshwater lake in Bangladesh, ringed by emerald green hill ranges, indigenous tribal fishing villages, and peaceful boat cruises.",
     description_bn: "পাহাড় ঘেরা কাপ্তাই লেক, বিখ্যাত ঝুলন্ত সেতু, সুবলং জলপ্রপাত এবং মনোমুগ্ধকর স্পিডবোট ও দেশীয় নৌকা ভ্রমণ।",
@@ -220,11 +329,20 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 92.2985,
     avg_rating: 4.7,
     rating_count: 104,
-    estimated_cost_per_day: 3300
+    estimated_cost_per_day: 3300,
+    best_season: "September – March",
+    best_season_bn: "সেপ্টেম্বর – মার্চ",
+    how_to_get_there: [
+      { mode: "Bus", route: "Dhaka → Rangamati Direct Coach", route_bn: "ঢাকা → রাঙ্গামাটি সরাসরি বাস", duration: "7.5 – 8 hrs", estimated_fare: "BDT 800 – 1,600" },
+      { mode: "Local", route: "Rangamati Reserve Bazar Ghat → Subalong Waterfall Boat", route_bn: "রিজার্ভ বাজার ঘাট → সুবলং ঝর্ণা নৌকা ভ্রমণ", duration: "3 hrs", estimated_fare: "BDT 1,500 – 3,000 (Boat)" }
+    ],
+    local_food: ["Kaptai Fresh Koral Fish", "Chakma Bamboo Chicken", "Pahari Honey & Cashew"],
+    local_food_bn: ["কাপ্তাইয়ের তাজা মাছ", "চাকমা বাঁশ চিকেন", "পাহাড়ি কাজুবাদাম"],
+    emergency_contact: "Rangamati Tourist Police: +880 1320-162000"
   },
   {
     destination_id: 114,
-    district_id: 63, // Netrokona
+    district_id: 63,
     district_name: "Netrokona",
     destination_name: "Birishiri Ceramic Hills & Someshwari River",
     destination_name_bn: "বিরিশিরি চিনামাটির পাহাড় ও সোমেশ্বরী নদী",
@@ -237,11 +355,20 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 90.6975,
     avg_rating: 4.6,
     rating_count: 76,
-    estimated_cost_per_day: 2800
+    estimated_cost_per_day: 2800,
+    best_season: "October – April (Clear Blue Lakes)",
+    best_season_bn: "অক্টোবর – এপ্রিল",
+    how_to_get_there: [
+      { mode: "Bus", route: "Dhaka (Mohakhali) → Durgapur / Birishiri", route_bn: "ঢাকা (মহাখালী) → দুর্গাপুর/বিরিশিরি বাস", duration: "5.5 – 6 hrs", estimated_fare: "BDT 450 – 750" },
+      { mode: "Train", route: "Dhaka → Jaria Jhanjail (Balaka Commuter) + Auto", route_bn: "ঢাকা → জারিয়া ট্রেন + অটো", duration: "5 hrs", estimated_fare: "BDT 150 – 350" }
+    ],
+    local_food: ["Balish Mishti (Giant Pillow Sweet)", "Someshwari River Fish", "Garo Tribal Snacks"],
+    local_food_bn: ["নেত্রকোণার বালিশ মিষ্টি", "সোমেশ্বরী নদীর মাছ"],
+    emergency_contact: "Durgapur Police & BGB Border Help: 999"
   },
   {
     destination_id: 115,
-    district_id: 54, // Dinajpur
+    district_id: 54,
     district_name: "Dinajpur",
     destination_name: "Kantajew Terracotta Temple",
     destination_name_bn: "কান্তজিউ পোড়ামাটির মন্দির",
@@ -254,6 +381,272 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     lng: 88.6653,
     avg_rating: 4.7,
     rating_count: 61,
-    estimated_cost_per_day: 2000
+    estimated_cost_per_day: 2000,
+    best_season: "November – March (Rash Mela Festival in Nov/Dec)",
+    best_season_bn: "নভেম্বর – মার্চ (নভেম্বরে রাস মেলা)",
+    how_to_get_there: [
+      { mode: "Train", route: "Dhaka Kamalapur → Dinajpur (Ekota / Drutojan / Panchagarh Express)", route_bn: "ঢাকা → দিনাজপুর ট্রেন", duration: "8.5 hrs", estimated_fare: "BDT 480 – 1,500" },
+      { mode: "Flight", route: "Dhaka → Saidpur Airport + Car to Dinajpur", route_bn: "ঢাকা → সৈয়দপুর ফ্লাইট + কার", duration: "1 hr 40 min", estimated_fare: "BDT 4,500 – 7,500" }
+    ],
+    local_food: ["Kataribhog Rice & Khichuri", "Dinajpur Bedana Litchi (May-June)", "Papor Bhaja"],
+    local_food_bn: ["কাটারিভোগ চালের খিচুড়ি", "দিনাজপুরের বেদানা লিচু"],
+    emergency_contact: "Kaharole Police Station: 999"
+  },
+  {
+    destination_id: 116,
+    district_id: 30,
+    district_name: "Bogura",
+    destination_name: "Mahasthangarh Ancient Citadel (Pundranagar)",
+    destination_name_bn: "মহাস্থানগড় প্রত্নতাত্ত্বিক নগরী (পুণ্ড্রনগর)",
+    category: "Historical",
+    description: "One of the earliest urban archaeological sites in Bangladesh dating back to at least 3rd century BC, featuring ancient ramparts, Behula's Lakshindarer Medh, and a rich museum.",
+    description_bn: "খ্রিস্টপূর্ব তৃতীয় শতাব্দীর প্রাচীন পুণ্ড্রবর্ধনের রাজধানী মহাস্থানগড়, বেহুলার বাসর ঘর ও প্রত্নতাত্ত্বিক জাদুঘর।",
+    location: "Shibganj, Bogura",
+    image: "https://images.unsplash.com/photo-1585123388867-3bfe6dd4bdbf?auto=format&fit=crop&w=1200&q=80",
+    lat: 24.9609,
+    lng: 89.3428,
+    avg_rating: 4.6,
+    rating_count: 89,
+    estimated_cost_per_day: 2000,
+    best_season: "November – March",
+    best_season_bn: "নভেম্বর – মার্চ",
+    how_to_get_there: [
+      { mode: "Bus", route: "Dhaka (Gabtoli/Kallyanpur) → Bogura Town + Auto to Mahasthangarh", route_bn: "ঢাকা → বগুড়া বাস + অটো", duration: "4.5 – 5 hrs", estimated_fare: "BDT 550 – 1,200" }
+    ],
+    local_food: ["Bogura Shahi Doi (Sweet Curd)", "Kheerer Chomchom", "Alu Ghati"],
+    local_food_bn: ["বগুড়ার বিখ্যাত দই", "ক্ষীরের চমচম", "বগুড়ার আলু ঘাটি"],
+    emergency_contact: "Shibganj Police & Archaeological Museum: 999"
+  },
+  {
+    destination_id: 117,
+    district_id: 58,
+    district_name: "Panchagarh",
+    destination_name: "Tetulia & Mount Kanchenjunga Viewpoint",
+    destination_name_bn: "তেঁতুলিয়া ও কাঞ্চনজঙ্ঘা দর্শন কেন্দ্র",
+    category: "Natural",
+    description: "Bangladesh's northernmost border town, renowned for crystal-clear morning views of the snow-capped Mount Kanchenjunga in autumn, flatland organic tea gardens, and BanglaBandha Zero Point.",
+    description_bn: "বাংলাদেশের সর্বউত্তরের জনপদ তেঁতুলিয়া, যেখান থেকে শরৎ-হেমন্তের ভোরে হিমালয়ের কাঞ্চনজঙ্ঘা এবং সমতলের চা বাগান দেখা যায়।",
+    location: "Tetulia, Panchagarh",
+    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80",
+    lat: 26.4945,
+    lng: 88.3471,
+    avg_rating: 4.8,
+    rating_count: 110,
+    estimated_cost_per_day: 2700,
+    best_season: "Mid-October – November (Best Kanchenjunga Visibility)",
+    best_season_bn: "অক্টোবর – নভেম্বর (কাঞ্চনজঙ্ঘা দেখার সেরা সময়)",
+    how_to_get_there: [
+      { mode: "Train", route: "Dhaka → Panchagarh (Panchagarh / Ekota Express) + Bus/Auto to Tetulia", route_bn: "ঢাকা → পঞ্চগড় ট্রেন + তেঁতুলিয়া", duration: "9.5 hrs", estimated_fare: "BDT 550 – 1,900" },
+      { mode: "Bus", route: "Dhaka → Tetulia Direct Overnight Coach", route_bn: "ঢাকা → তেঁতুলিয়া সরাসরি বাস", duration: "9 hrs", estimated_fare: "BDT 950 – 1,800" }
+    ],
+    local_food: ["Tetulia Organic Green Tea", "Pelka (Northern Vegetable Soup)", "Sidol Bhorta"],
+    local_food_bn: ["তেঁতুলিয়ার অর্গানিক চা", "পেলকা", "সিদল ভর্তা"],
+    emergency_contact: "Tetulia Dak Bungalow & Police: 999"
+  },
+  {
+    destination_id: 118,
+    district_id: 52,
+    district_name: "Jhalokati",
+    destination_name: "Bhimruli Floating Guava Market",
+    destination_name_bn: "ভিমরুলী ভাসমান পেয়ারা বাজার",
+    category: "Cultural",
+    description: "Often called the Venice of Bengal, hundreds of wooden country boats gather along lush intersecting canals every morning during guava season to trade fresh farm produce directly on water.",
+    description_bn: "বাংলার ভেনিস খ্যাত বরিশাল অঞ্চলের ভিমরুলী খাল, যেখানে শত শত নৌকায় পেয়ারা ও আমড়া নিয়ে ভাসমান হাট বসে।",
+    location: "Bhimruli, Jhalokati (Bordering Swarupkathi)",
+    image: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1200&q=80",
+    lat: 22.7107,
+    lng: 90.1578,
+    avg_rating: 4.8,
+    rating_count: 91,
+    estimated_cost_per_day: 2500,
+    best_season: "July – August (Peak Guava Harvest Monsoon)",
+    best_season_bn: "জুলাই – আগস্ট (পেয়ারার ভরা মৌসুম)",
+    how_to_get_there: [
+      { mode: "Launch", route: "Dhaka Sadarghat → Barishal / Hularhat Overnight Launch + Trawler", route_bn: "সদরঘাট → বরিশাল/হুলারহাট লঞ্চ + ট্রলার", duration: "8 hrs + 1 hr", estimated_fare: "BDT 400 – 2,000" },
+      { mode: "Bus", route: "Dhaka → Barishal / Jhalokati via Padma Bridge", route_bn: "ঢাকা → বরিশাল/ঝালকাঠি বাস (পদ্মা সেতু)", duration: "4 hrs", estimated_fare: "BDT 550 – 950" }
+    ],
+    local_food: ["Fresh Swarupkathi Guava", "Hog Plum (Amra)", "Barishal Hilsa Curry"],
+    local_food_bn: ["স্বরূপকাঠির টাটকা পেয়ারা", "বরিশালের আমড়া", "ইলিশ মাছের দোপেঁয়াজা"],
+    emergency_contact: "Jhalokati Sadar Police: 999"
+  },
+  {
+    destination_id: 119,
+    district_id: 3,
+    district_name: "Narayanganj",
+    destination_name: "Panam Nagar & Sonargaon Folk Heritage City",
+    destination_name_bn: "পানাম নগর ও সোনারগাঁও লোকশিল্প জাদুঘর",
+    category: "Historical",
+    description: "An eerie yet captivating 19th-century abandoned merchant street of 52 colonial-era mansions in the ancient capital of Bengal, right beside the Folk Arts Museum and Goaldi Mosque.",
+    description_bn: "বাংলার প্রাচীন রাজধানী সোনারগাঁওয়ে অবস্থিত ৫২টি ঐতিহাসিক ভবনের পানাম নগরী, লোক ও কারুশিল্প জাদুঘর ও গোয়ালদী মসজিদ।",
+    location: "Sonargaon, Narayanganj",
+    image: "https://images.unsplash.com/photo-1585123388867-3bfe6dd4bdbf?auto=format&fit=crop&w=1200&q=80",
+    lat: 23.6448,
+    lng: 90.5985,
+    avg_rating: 4.7,
+    rating_count: 135,
+    estimated_cost_per_day: 1500,
+    best_season: "Year-Round (Best Oct – March, Folk Fair in Jan-Feb)",
+    best_season_bn: "সারা বছর (জানুয়ারি-ফেব্রুয়ারিতে লোকজ মেলা)",
+    how_to_get_there: [
+      { mode: "Bus", route: "Dhaka (Gulistan) → Mograpara Chowrasta (Borak/Swadesh Bus) + Auto", route_bn: "ঢাকা (গুলিস্তান) → মোগড়াপাড়া বাস + অটো", duration: "1 hr 15 min", estimated_fare: "BDT 80 – 150" }
+    ],
+    local_food: ["Sonargaon Traditional Pitha", "Jamdani Heritage Souvenirs", "Dudh Malai"],
+    local_food_bn: ["সোনারগাঁয়ের ঐতিহ্যবাহী পিঠা", "মোগড়াপাড়ার মিষ্টি"],
+    emergency_contact: "Sonargaon Police & Museum Helpdesk: 999 (Museum closed Wed/Thu check)"
+  },
+  {
+    destination_id: 120,
+    district_id: 42,
+    district_name: "Kushtia",
+    destination_name: "Shilaidaha Kuthibari & Lalon Akhra",
+    destination_name_bn: "শিলাইদহ কুঠিবাড়ি ও লালন আখড়া",
+    category: "Cultural",
+    description: "Rabindranath Tagore's tranquil riverside country estate where he wrote much of Gitanjali, paired with the mystical shrine and Baul folk music sanctuary of Fakir Lalon Shah.",
+    description_bn: "বিশ্বকবি রবীন্দ্রনাথ ঠাকুরের স্মৃতিবিজড়িত শিলাইদহ কুঠিবাড়ি এবং বাউল সম্রাট ফকির লালন শাহের ছেউড়িয়া আখড়া।",
+    location: "Kumarkhali & Cheuria, Kushtia",
+    image: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80",
+    lat: 23.9182,
+    lng: 89.2225,
+    avg_rating: 4.7,
+    rating_count: 79,
+    estimated_cost_per_day: 2100,
+    best_season: "October – March (Lalon Mela in Oct & Dol Purnima in Mar)",
+    best_season_bn: "অক্টোবর – মার্চ (অক্টোবরে লালন স্মরণোৎসব)",
+    how_to_get_there: [
+      { mode: "Train", route: "Dhaka → Kushtia Court / Poradaha (Sundarban / Madhumati Express)", route_bn: "ঢাকা → কুষ্টিয়া ট্রেন", duration: "4.5 – 5 hrs", estimated_fare: "BDT 350 – 900" },
+      { mode: "Bus", route: "Dhaka → Kushtia via Padma Bridge / Jamuna Bridge", route_bn: "ঢাকা → কুষ্টিয়া বাস", duration: "4.5 hrs", estimated_fare: "BDT 550 – 1,000" }
+    ],
+    local_food: ["Kushtia Tiler Khaja (Sesame Candy)", "Kulfi Malai", "Padma Hilsa"],
+    local_food_bn: ["কুষ্টিয়ার তিলের খাজা", "কুষ্টিয়ার কুলফি মালাই"],
+    emergency_contact: "Kushtia Model Police: 999"
+  },
+  {
+    destination_id: 121,
+    district_id: 22,
+    district_name: "Noakhali",
+    destination_name: "Nijhum Dwip Deer Sanctuary",
+    destination_name_bn: "নিঝুম দ্বীপ হরিণ অভয়ারণ্য",
+    category: "Adventure",
+    description: "A tranquil coastal island cluster in the Meghna estuary famous for thousands of free-roaming spotted deer across mangrove plantations and pristine Namar Bazar beach.",
+    description_bn: "মেঘনা মোহনার শান্ত দ্বীপ নিঝুম দ্বীপ, যেখানে ম্যানগ্রোভ বনের মাঝে হাজার হাজার চিত্রা হরিণের অবাধ বিচরণ ও নামার বাজার সৈকত।",
+    location: "Hatiya, Noakhali",
+    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+    lat: 22.0581,
+    lng: 91.0022,
+    avg_rating: 4.7,
+    rating_count: 68,
+    estimated_cost_per_day: 3000,
+    best_season: "November – March (Calm Bay Crossing)",
+    best_season_bn: "নভেম্বর – মার্চ",
+    how_to_get_there: [
+      { mode: "Launch", route: "Dhaka Sadarghat → Hatiya (Tamaruddin Ghat) Launch + Bike/Trawler", route_bn: "সদরঘাট → হাতিয়া লঞ্চ + ট্রলার", duration: "12 – 14 hrs", estimated_fare: "BDT 550 – 2,200" }
+    ],
+    local_food: ["Buffalo Milk Curd", "Island Hilsa & Sea Fish", "Fresh Coconut"],
+    local_food_bn: ["মহিষের দুধের দই", "তাজা ইলিশ ভুনা"],
+    emergency_contact: "Hatiya Police & Coast Guard: 16111 / 999"
+  },
+  {
+    destination_id: 122,
+    district_id: 8,
+    district_name: "Kishoreganj",
+    destination_name: "Nikli Haor & Mithamain All-Weather Road",
+    destination_name_bn: "নিকলী হাওর ও মিঠামইন অল-ওয়েদার সড়ক",
+    category: "Natural",
+    description: "Closest major haor getaway from Dhaka featuring endless water horizons during monsoon, scenic floating bamboo huts, and the iconic elevated highway cutting through the wetlands.",
+    description_bn: "ঢাকার সবচেয়ে কাছের বিশাল জলরাশি নিকলী হাওর, মিঠামইনের নয়নাভিরাম অল-ওয়েদার সড়ক ও ভাসমান কটেজ।",
+    location: "Nikli & Mithamain, Kishoreganj",
+    image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80",
+    lat: 24.3167,
+    lng: 90.9333,
+    avg_rating: 4.6,
+    rating_count: 105,
+    estimated_cost_per_day: 2500,
+    best_season: "June – October (Full Monsoon Haor)",
+    best_season_bn: "জুন – অক্টোবর (ভরা বর্ষা)",
+    how_to_get_there: [
+      { mode: "Train", route: "Dhaka Kamalapur → Kishoreganj / Sararchar (Egarosindhur / Kishoreganj Express)", route_bn: "ঢাকা → কিশোরগঞ্জ/সরারচর ট্রেন", duration: "3 hrs", estimated_fare: "BDT 160 – 450" },
+      { mode: "Bus", route: "Dhaka (Golapbagh/Mohakhali) → Nikli / Karimganj", route_bn: "ঢাকা → নিকলী বাস", duration: "3.5 hrs", estimated_fare: "BDT 300 – 450" }
+    ],
+    local_food: ["Haor Fresh Chital & Pabda", "Kishoreganj Cheese (Panir)", "Duck Curry"],
+    local_food_bn: ["হাওরের পাবদা ও চিতল মাছ", "অষ্টগ্রামের বিখ্যাত পনির", "হাঁসের মাংস"],
+    emergency_contact: "Nikli Police Station: 999"
+  },
+  {
+    destination_id: 123,
+    district_id: 53,
+    district_name: "Rangpur",
+    destination_name: "Tajhat Landlord Palace & Museum",
+    destination_name_bn: "তাজহাট জমিদার বাড়ি ও জাদুঘর",
+    category: "Historical",
+    description: "An opulent early-20th-century palace showcasing white marble staircases, Indo-Saracenic domes, sprawling gardens, and an intriguing museum of North Bengal antiquities.",
+    description_bn: "বিংশ শতাব্দীর শুরুর দিকের রাজকীয় তাজহাট জমিদার বাড়ি, মার্বেল পাথরের সিঁড়ি এবং উত্তরবঙ্গের ঐতিহ্যবাহী জাদুঘর।",
+    location: "Tajhat, Rangpur Sadar",
+    image: "https://images.unsplash.com/photo-1585123388867-3bfe6dd4bdbf?auto=format&fit=crop&w=1200&q=80",
+    lat: 25.7204,
+    lng: 89.2775,
+    avg_rating: 4.5,
+    rating_count: 58,
+    estimated_cost_per_day: 1900,
+    best_season: "October – March",
+    best_season_bn: "অক্টোবর – মার্চ",
+    how_to_get_there: [
+      { mode: "Train", route: "Dhaka → Rangpur (Rangpur Express / Kurigram Express)", route_bn: "ঢাকা → রংপুর ট্রেন", duration: "7.5 hrs", estimated_fare: "BDT 450 – 1,450" },
+      { mode: "Flight", route: "Dhaka → Saidpur Airport + Car to Rangpur", route_bn: "ঢাকা → সৈয়দপুর ফ্লাইট + কার", duration: "1 hr 30 min", estimated_fare: "BDT 4,500 – 7,500" }
+    ],
+    local_food: ["Haribhanga Mango (June-July)", "Rangpur Shatranji Handicrafts", "Bhapa Pitha"],
+    local_food_bn: ["হাড়িভাঙ্গা আম", "রংপুরের শতরঞ্জি", "ভাপা পিঠা"],
+    emergency_contact: "Rangpur Metropolitan Police: 999"
+  },
+  {
+    destination_id: 124,
+    district_id: 61,
+    district_name: "Mymensingh",
+    destination_name: "Shashi Lodge & Brahmaputra Riverbank",
+    destination_name_bn: "শশী লজ ও ব্রহ্মপুত্র নদের তীর",
+    category: "Historical",
+    description: "An iconic neoclassical Maharaja palace featuring a Venus fountain courtyard, paired with a serene evening boat stroll along the Old Brahmaputra riverbank and Zainul Abedin Art Gallery.",
+    description_bn: "মুক্তাগাছার মহারাজা শশীকান্তের শশী লজ প্রাসাদ, জয়নুল আবেদিন সংগ্রহশালা এবং ব্রহ্মপুত্র নদের শান্ত তীর।",
+    location: "Mymensingh Town, Mymensingh",
+    image: "https://images.unsplash.com/photo-1585123388867-3bfe6dd4bdbf?auto=format&fit=crop&w=1200&q=80",
+    lat: 24.7539,
+    lng: 90.4073,
+    avg_rating: 4.5,
+    rating_count: 64,
+    estimated_cost_per_day: 1700,
+    best_season: "Year-Round (Best Oct – Mar)",
+    best_season_bn: "অক্টোবর – মার্চ",
+    how_to_get_there: [
+      { mode: "Train", route: "Dhaka Kamalapur → Mymensingh Junction (Teesta / Brahmaputra Express)", route_bn: "ঢাকা → ময়মনসিংহ ট্রেন", duration: "2.5 – 3 hrs", estimated_fare: "BDT 140 – 380" },
+      { mode: "Bus", route: "Dhaka (Mohakhali) → Mymensingh (Ena Coach)", route_bn: "ঢাকা (মহাখালী) → ময়মনসিংহ বাস", duration: "3 hrs", estimated_fare: "BDT 320" }
+    ],
+    local_food: ["Muktagachha Monda (Authentic Sweet)", "Brahmaputra Small Fish", "BAU Campus Tea"],
+    local_food_bn: ["মুক্তাগাছার মণ্ডা", "ব্রহ্মপুত্রের ছোট মাছ"],
+    emergency_contact: "Kotwali Police Mymensingh: 999"
+  },
+  {
+    destination_id: 125,
+    district_id: 19,
+    district_name: "Cumilla",
+    destination_name: "Shalban Vihara & Mainamati Archaeological Ruins",
+    destination_name_bn: "শালবন বৌদ্ধ বিহার ও ময়নামতি প্রত্নতত্ত্ব",
+    category: "Historical",
+    description: "7th-century Buddhist monastery complex of the Deva Dynasty featuring 115 monastic cells, terracotta plaques, a rich archaeological museum, and the peaceful Mainamati War Cemetery nearby.",
+    description_bn: "৭ম শতাব্দীর প্রাচীন শালবন বৌদ্ধ বিহার, ১১৫টি ভিক্ষু কক্ষ, ময়নামতি জাদুঘর এবং দ্বিতীয় বিশ্বযুদ্ধের ওয়ার সিমেট্রি।",
+    location: "Kotbari, Cumilla",
+    image: "https://images.unsplash.com/photo-1585123388867-3bfe6dd4bdbf?auto=format&fit=crop&w=1200&q=80",
+    lat: 23.4256,
+    lng: 91.1358,
+    avg_rating: 4.6,
+    rating_count: 85,
+    estimated_cost_per_day: 1600,
+    best_season: "October – March",
+    best_season_bn: "অক্টোবর – মার্চ",
+    how_to_get_there: [
+      { mode: "Bus", route: "Dhaka (Sayedabad/Jatrabari) → Cumilla Kotbari Bishwa Road", route_bn: "ঢাকা → কুমিল্লা কোটবাড়ি বাস", duration: "2 – 2.5 hrs", estimated_fare: "BDT 250 – 380" },
+      { mode: "Train", route: "Dhaka → Cumilla Railway Station", route_bn: "ঢাকা → কুমিল্লা ট্রেন", duration: "2.5 hrs", estimated_fare: "BDT 180 – 450" }
+    ],
+    local_food: ["Matri Bhandar Authentic Rasmalai", "Cumilla Khadi Cotton", "Dharmasagar Street Snacks"],
+    local_food_bn: ["মাতৃভাণ্ডারের খাঁটি রসমালাই", "কুমিল্লার খাদি"],
+    emergency_contact: "Kotbari Police & Tourist Help: 999"
   }
 ];

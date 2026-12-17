@@ -26,6 +26,14 @@ export interface District {
   image?: string;
 }
 
+export interface TransportOption {
+  mode: 'Bus' | 'Train' | 'Flight' | 'Launch' | 'Local';
+  route: string;
+  route_bn?: string;
+  duration: string;
+  estimated_fare: string;
+}
+
 export interface Destination {
   _id?: string;
   destination_id: number;
@@ -43,6 +51,12 @@ export interface Destination {
   avg_rating: number;
   rating_count: number;
   estimated_cost_per_day?: number;
+  best_season?: string;
+  best_season_bn?: string;
+  how_to_get_there?: TransportOption[];
+  local_food?: string[];
+  local_food_bn?: string[];
+  emergency_contact?: string;
 }
 
 export interface Review {
@@ -68,6 +82,12 @@ export interface TripDestination {
   notes?: string;
 }
 
+export interface PackingItem {
+  id: string;
+  item: string;
+  checked: boolean;
+}
+
 export interface Trip {
   _id?: string;
   trip_id: number;
@@ -78,6 +98,7 @@ export interface Trip {
   budget: number;
   number_of_travelers: number;
   destinations?: TripDestination[];
+  packing_checklist?: PackingItem[];
   estimated_expenses?: {
     accommodation: number;
     transport: number;
@@ -88,6 +109,22 @@ export interface Trip {
   created_at?: string;
 }
 
+export interface GeneratedItinerary {
+  summary: string;
+  total_estimated_budget: number;
+  base_location?: string;
+  powered_by?: 'gemini' | 'smart-engine';
+  days: Array<{
+    day: number;
+    title: string;
+    activities: string[];
+    meals: string;
+    stay: string;
+    estimated_cost: number;
+  }>;
+  travel_tips: string[];
+}
+
 export interface AITrip {
   _id?: string;
   ai_trip_id: number;
@@ -96,19 +133,8 @@ export interface AITrip {
   travel_days: number;
   interests: string;
   destination_preference?: string;
-  generated_itinerary: string | {
-    summary: string;
-    total_estimated_budget: number;
-    days: Array<{
-      day: number;
-      title: string;
-      activities: string[];
-      meals: string;
-      stay: string;
-      estimated_cost: number;
-    }>;
-    travel_tips: string[];
-  };
+  language?: Language;
+  generated_itinerary: string | GeneratedItinerary;
   created_at?: string;
 }
 

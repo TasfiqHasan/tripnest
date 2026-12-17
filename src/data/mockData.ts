@@ -8,8 +8,7 @@ export const INITIAL_USERS: User[] = [
     user_id: 1,
     name: "Admin User",
     email: "admin@tripnest.com",
-    // hashed "admin123" or plain for demo fallback
-    password: "$2a$10$w8TqLz9x6bEcm0R2Yx2d7eCg3dGvh69gQ0v18H2Z27Nvh9bVp0j52", // hash of "admin123"
+    password: "$2b$10$HGyy6pTSM1HE5INr6fR5MeYRn7Z7RqafRD8dcEv5Zc42AOUr0rbJS", // admin123
     role: "admin",
     preferred_language: "en",
     created_at: "2026-01-10T00:00:00Z"
@@ -19,7 +18,7 @@ export const INITIAL_USERS: User[] = [
     user_id: 2,
     name: "Rahim Chowdhury",
     email: "traveler@tripnest.com",
-    password: "$2a$10$w8TqLz9x6bEcm0R2Yx2d7eCg3dGvh69gQ0v18H2Z27Nvh9bVp0j52", // hash of "admin123" / "traveler123"
+    password: "$2b$10$YtKeX4VoeYaZfps6wEI8hOsOc3N5UT./Qil1Mo2B7ExAZs4o9HDfe", // traveler123
     role: "traveler",
     preferred_language: "en",
     created_at: "2026-02-15T00:00:00Z"

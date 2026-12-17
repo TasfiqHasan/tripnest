@@ -5,26 +5,47 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Destination, Review } from '@/types';
 import { useLanguage } from '@/context/LanguageContext';
-import { useAuth } from '@/context/AuthContext';
-import { 
-  MapPin, 
-  Star, 
-  Heart, 
-  Share2, 
-  ExternalLink, 
-  Calendar, 
-  MessageSquare, 
+import WeatherWidget from '@/components/WeatherWidget';
+import InteractiveMap from '@/components/InteractiveMap';
+import {
+  MapPin,
+  Star,
+  Heart,
+  ExternalLink,
+  Calendar,
+  MessageSquare,
   Send,
-  DollarSign,
   ArrowLeft,
-  CheckCircle2
+  CheckCircle2,
+  Bus,
+  Train,
+  Plane,
+  Ship,
+  Navigation,
+  Utensils,
+  ShieldAlert
 } from 'lucide-react';
+
+function getModeIcon(mode: string) {
+  switch (mode) {
+    case 'Flight':
+      return Plane;
+    case 'Train':
+      return Train;
+    case 'Launch':
+      return Ship;
+    case 'Bus':
+      return Bus;
+    default:
+      return Navigation;
+  }
+}
 
 export default function DestinationDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const { language, t } = useLanguage();
-  const { user } = useAuth();
+  const isBn = language === 'bn';
 
   const [destination, setDestination] = useState<Destination | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -53,7 +74,9 @@ export default function DestinationDetailsPage() {
         const favData = await favRes.json();
 
         if (destData.destination) setDestination(destData.destination);
-        if (revData.reviews) setReviews(revData.reviews);
+        if (revData.reviews) {
+          setReviews(revData.reviews.filter((r: Review) => r.status === 'approved'));
+        }
         if (favData.favorites) {
           setIsFavorite(favData.favorites.some((f: any) => f.destination_id === destId));
         }
@@ -129,15 +152,16 @@ export default function DestinationDetailsPage() {
     );
   }
 
+  const foods = isBn && destination.local_food_bn?.length ? destination.local_food_bn : destination.local_food;
+
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      {/* Back button */}
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <button
         onClick={() => router.back()}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-emerald-600 transition-colors"
+        className="no-print inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-emerald-600 transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
-        <span>Back</span>
+        <span>{isBn ? 'পিছনে যান' : 'Back'}</span>
       </button>
 
       {/* Main Destination Showcase */}
@@ -150,7 +174,6 @@ export default function DestinationDetailsPage() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/30"></div>
 
-          {/* Badges on Top */}
           <div className="absolute top-4 left-4 flex items-center gap-2">
             <span className="px-3 py-1 bg-zinc-900/80 backdrop-blur-md rounded-full text-xs font-bold text-emerald-400">
               {destination.category}
@@ -160,7 +183,7 @@ export default function DestinationDetailsPage() {
             </span>
           </div>
 
-          <div className="absolute top-4 right-4 flex items-center gap-2">
+          <div className="no-print absolute top-4 right-4 flex items-center gap-2">
             <button
               onClick={handleToggleFavorite}
               className={`p-2.5 rounded-full backdrop-blur-md transition-all active:scale-95 shadow-md ${
@@ -168,21 +191,20 @@ export default function DestinationDetailsPage() {
                   ? 'bg-rose-500 text-white'
                   : 'bg-white/80 dark:bg-zinc-900/80 text-zinc-800 dark:text-zinc-200 hover:text-rose-500'
               }`}
-              title="Save to Favorites"
+              title={t('add_to_favorite')}
             >
               <Heart className={`w-5 h-5 ${isFavorite ? 'fill-white' : ''}`} />
             </button>
           </div>
 
-          {/* Bottom Title & Details Overlay */}
           <div className="absolute bottom-6 left-6 right-6 text-white space-y-2">
             <div className="flex items-center gap-2 text-amber-400 text-sm font-bold">
               <Star className="w-4 h-4 fill-amber-400" />
               <span>{destination.avg_rating}</span>
-              <span className="text-zinc-300 font-normal">({destination.rating_count} verified reviews)</span>
+              <span className="text-zinc-300 font-normal">({destination.rating_count} {t('reviews')})</span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-              {language === 'bn' && destination.destination_name_bn
+              {isBn && destination.destination_name_bn
                 ? destination.destination_name_bn
                 : destination.destination_name}
             </h1>
@@ -200,7 +222,7 @@ export default function DestinationDetailsPage() {
               BDT
             </div>
             <div>
-              <div className="text-[11px] text-zinc-500">Estimated Cost</div>
+              <div className="text-[11px] text-zinc-500">{t('estimated_daily_cost')}</div>
               <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                 BDT {destination.estimated_cost_per_day?.toLocaleString()} / day
               </div>
@@ -212,7 +234,7 @@ export default function DestinationDetailsPage() {
               <MapPin className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[11px] text-zinc-500">Geographic Coordinates</div>
+              <div className="text-[11px] text-zinc-500">{t('gps_coordinates')}</div>
               <div className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100">
                 {destination.lat.toFixed(4)}° N, {destination.lng.toFixed(4)}° E
               </div>
@@ -221,8 +243,8 @@ export default function DestinationDetailsPage() {
 
           <div className="p-4 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm flex items-center justify-between">
             <div>
-              <div className="text-[11px] text-zinc-500">Live Map View</div>
-              <div className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">OpenStreetMap / Google</div>
+              <div className="text-[11px] text-zinc-500">Navigation</div>
+              <div className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Google Maps / GPS</div>
             </div>
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${destination.lat},${destination.lng}`}
@@ -230,37 +252,129 @@ export default function DestinationDetailsPage() {
               rel="noopener noreferrer"
               className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"
             >
-              <span>View Map</span>
+              <span>{isBn ? 'ম্যাপ দেখুন' : 'Directions'}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
         </div>
 
-        {/* Description Section */}
+        {/* Live Weather Widget */}
+        <WeatherWidget
+          lat={destination.lat}
+          lng={destination.lng}
+          bestSeason={destination.best_season}
+          bestSeasonBn={destination.best_season_bn}
+        />
+
+        {/* Description & Actions */}
         <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-sm space-y-4">
           <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
-            {language === 'bn' ? 'স্থান সম্পর্কে বিস্তারিত' : 'About This Destination'}
+            {isBn ? 'স্থান সম্পর্কে বিস্তারিত' : 'About This Destination'}
           </h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed whitespace-pre-line">
-            {language === 'bn' && destination.description_bn
+            {isBn && destination.description_bn
               ? destination.description_bn
               : destination.description}
           </p>
-          <div className="pt-2 flex flex-wrap gap-2">
+          <div className="no-print pt-2 flex flex-wrap gap-2">
             <Link
               href={`/trip-planner?add=${destination.destination_id}`}
               className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm"
             >
               <Calendar className="w-3.5 h-3.5" />
-              <span>Add to Travel Plan</span>
+              <span>{isBn ? 'ভ্রমণ পরিকল্পনায় যোগ করুন' : 'Add to Travel Plan'}</span>
             </Link>
             <Link
               href={`/ai-trip?preference=${encodeURIComponent(destination.destination_name)}`}
               className="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm"
             >
-              <span>Generate AI Itinerary for this Spot</span>
+              <span>{isBn ? 'এই স্থানের এআই সূচি তৈরি করুন' : 'Generate AI Itinerary for this Spot'}</span>
             </Link>
           </div>
+        </div>
+
+        {/* How to Get There & Local Specialties */}
+        {(destination.how_to_get_there?.length || foods?.length) && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {destination.how_to_get_there && destination.how_to_get_there.length > 0 && (
+              <div className="lg:col-span-2 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-sm space-y-4">
+                <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                  <Bus className="w-5 h-5 text-emerald-500" />
+                  <span>{t('how_to_get_there')}</span>
+                </h2>
+                <div className="space-y-3">
+                  {destination.how_to_get_there.map((opt, idx) => {
+                    const ModeIcon = getModeIcon(opt.mode);
+                    return (
+                      <div
+                        key={idx}
+                        className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <ModeIcon className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                              {opt.mode}: {isBn && opt.route_bn ? opt.route_bn : opt.route}
+                            </div>
+                            <div className="text-[11px] text-zinc-500 mt-0.5">
+                              Duration: {opt.duration}
+                            </div>
+                          </div>
+                        </div>
+                        <span className="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold self-start sm:self-center shrink-0">
+                          {opt.estimated_fare}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-4">
+              {foods && foods.length > 0 && (
+                <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm space-y-3">
+                  <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                    <Utensils className="w-4 h-4 text-amber-500" />
+                    <span>{t('local_food_title')}</span>
+                  </h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {foods.map((food, i) => (
+                      <span
+                        key={i}
+                        className="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-medium"
+                      >
+                        {food}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {destination.emergency_contact && (
+                <div className="bg-rose-50 dark:bg-rose-950/30 rounded-2xl border border-rose-500/20 p-5 space-y-2">
+                  <h3 className="text-xs font-bold text-rose-700 dark:text-rose-400 flex items-center gap-1.5 uppercase tracking-wider">
+                    <ShieldAlert className="w-4 h-4" />
+                    <span>{t('emergency_help')}</span>
+                  </h3>
+                  <p className="text-xs text-rose-900 dark:text-rose-200 leading-relaxed">
+                    {destination.emergency_contact}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Embedded OpenStreetMap View */}
+        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm space-y-3">
+          <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+            <MapPin className="w-4 h-4 text-emerald-500" />
+            <span>{isBn ? 'মানচিত্রে অবস্থান (OpenStreetMap)' : 'Interactive Location Map (OpenStreetMap)'}</span>
+          </h3>
+          <InteractiveMap destinations={[destination]} selectedDestinationId={destination.destination_id} compact />
         </div>
       </div>
 
@@ -269,25 +383,24 @@ export default function DestinationDetailsPage() {
         <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
           <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-emerald-500" />
-            <span>Traveler Reviews ({reviews.length})</span>
+            <span>{t('reviews')} ({reviews.length})</span>
           </h2>
         </div>
 
-        {/* Submit Review Box */}
-        <form onSubmit={handleReviewSubmit} className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm space-y-4">
+        <form onSubmit={handleReviewSubmit} className="no-print bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm space-y-4">
           <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-            Share Your Experience at this Destination
+            {isBn ? 'আপনার ভ্রমণ অভিজ্ঞতা শেয়ার করুন' : 'Share Your Experience at this Destination'}
           </h3>
 
           {reviewSuccess && (
             <div className="flex items-center gap-2 p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 rounded-xl text-xs font-semibold">
               <CheckCircle2 className="w-4 h-4" />
-              <span>Your review has been submitted and published!</span>
+              <span>{isBn ? 'আপনার রিভিউ সফলভাবে প্রকাশিত হয়েছে!' : 'Your review has been submitted and published!'}</span>
             </div>
           )}
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-500">Your Rating:</span>
+            <span className="text-xs text-zinc-500">{t('rating')}:</span>
             <div className="flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -306,7 +419,7 @@ export default function DestinationDetailsPage() {
             rows={3}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder="Tell fellow travelers about your experience, roads, best visiting times, local food, or tips..."
+            placeholder={isBn ? 'ভ্রমণ পথ, খাবার এবং সেরা সময় সম্পর্কে আপনার অভিজ্ঞতা লিখুন...' : 'Tell fellow travelers about your experience, roads, best visiting times, local food, or tips...'}
             className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             required
           />
@@ -318,16 +431,15 @@ export default function DestinationDetailsPage() {
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all shadow-sm"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>{submittingReview ? 'Submitting...' : 'Post Review'}</span>
+              <span>{submittingReview ? '...' : (isBn ? 'রিভিউ জমা দিন' : 'Post Review')}</span>
             </button>
           </div>
         </form>
 
-        {/* Reviews List */}
         <div className="space-y-4">
           {reviews.length === 0 ? (
             <div className="text-center py-8 text-zinc-400 text-xs">
-              No reviews yet. Be the first explorer to review this destination!
+              {isBn ? 'এখনো কোনো রিভিউ নেই।' : 'No reviews yet. Be the first explorer to review this destination!'}
             </div>
           ) : (
             reviews.map((rev) => (
